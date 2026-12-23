@@ -4,6 +4,7 @@ import argparse, base64, copy, datetime, io, json, os, re, sqlite3, threading, u
 import urllib.error, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from workspace import prepare_restore, duplicates
 
 ROOT=Path(__file__).resolve().parents[1]
 FIELDS=('drug','event','dose','onset','outcome','context')
@@ -81,8 +82,23 @@ class Store:
         doc={'id':str(uuid.uuid4()),'title':title.strip(),'source':source.strip() or 'Ručni unos','language':language,
              'text':text.strip(),'category':'U','status':'new','synthetic':False,'fields':validate_fields(text,{}),
              'reviewer':'','notes':'','reviewConfirmed':False,'createdAt':now(),'updatedAt':now(),'version':1,'analysisSource':'manual'}
-        with self.lock,self.db:self._write(doc);self.event('document.created',doc,'Pravo obrade potvrđeno u interfejsu.')
+        with self.lock,self.db:
+            if duplicates(self.all(),doc) and data.get('allowDuplicate') is not True:
+                raise ConflictError('Moguci duplikat vec postoji. Osvezi spisak i potvrdi zaseban unos ako je potreban.')
+            self._write(doc);self.event('document.created',doc,'Pravo obrade potvrdjeno u interfejsu.'+(' Moguci duplikat je namerno dodat.' if data.get('allowDuplicate') is True else ''))
         return doc
+    def preview_restore(self,backup):
+        with self.lock:
+            try:return prepare_restore(backup,self.all(),now())
+            except (ValueError,TypeError) as ex:raise ValidationError(str(ex)) from ex
+    def restore(self,data):
+        if data.get('confirmed') is not True:raise ValidationError('Potvrdi pravo koriscenja kopije i ponovni pregled uvezenih zapisa.')
+        with self.lock,self.db:
+            plan=self.preview_restore(data.get('backup'))
+            for doc in plan['docs']:
+                self._write(doc);self.event('document.restored',doc,'Uvezen nacrt; potreban novi strucni pregled.')
+            self.event('workspace.restored',detail=f"Dodato {plan['added']}; preskoceno {plan['skipped']}; konflikti {len(plan['conflicts'])}.")
+            return plan
     def update(self,id,data):
         with self.lock,self.db:
             old=self.get(id)
@@ -175,7 +191,7 @@ def model_request(text,config=None):
     return {'category':category,'fields':clean,'warnings':warnings}
 
 class Handler(BaseHTTPRequestHandler):
-    server_version='PharmaEvidence/0.1'
+    server_version='PharmaEvidence/0.2'
     def json_response(self,status,data):
         raw=json.dumps(data,ensure_ascii=False).encode();self.send_response(status)
         self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(raw)))
@@ -199,7 +215,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.valid_host():return self.json_response(403,{'error':'Nedozvoljen Host.'})
         path=urllib.parse.urlsplit(self.path).path
         if path=='/api/health':
-            c=model_config();return self.json_response(200,{'service':'pharma-evidence','version':'0.1.0','modelConfigured':bool(c['url'] and c['name'])})
+            c=model_config();return self.json_response(200,{'service':'pharma-evidence','version':'0.2.0','modelConfigured':bool(c['url'] and c['name'])})
         if path=='/api/documents':return self.json_response(200,self.server.store.all())
         if path=='/api/audit':return self.json_response(200,self.server.store.audit())
         if path.startswith('/api/'):return self.json_response(404,{'error':'Nepoznata API putanja.'})
@@ -218,6 +234,8 @@ class Handler(BaseHTTPRequestHandler):
         try:
             data=self.read_json();path=urllib.parse.urlsplit(self.path).path;store=self.server.store
             if method=='POST' and path=='/api/documents':return self.json_response(201,store.create(data))
+            if method=='POST' and path=='/api/workspace/restore/preview':return self.json_response(200,store.preview_restore(data.get('backup')))
+            if method=='POST' and path=='/api/workspace/restore':return self.json_response(200,store.restore(data))
             if method=='POST' and path=='/api/demo/seed':return self.json_response(200,{'added':store.seed()})
             if method=='POST' and path=='/api/audit/export':
                 if data.get('action') not in ('export.csv','export.json'):raise ValidationError('Neispravna radnja.')
@@ -253,6 +271,7 @@ class Handler(BaseHTTPRequestHandler):
                     doc=store.get(id)
                     if data.get('version')!=doc['version']:raise ConflictError('Zapis je promenjen; osveži stranicu.')
                     if doc['status']=='approved':raise ValidationError('Odobren zapis prvo ponovo otvori.')
+                    if doc.get('synthetic') and doc.get('analysisSource')=='backup-import':raise ValidationError('Obnovljeni sinteticki zapis pregledaj rucno; referentne demo anotacije nisu pridruzene kopiji.')
                     if doc.get('synthetic'):
                         seed=next(d for d in json.loads((ROOT/'dist'/'demo-data.json').read_text(encoding='utf-8')) if d['id']==id)
                         result=seed.get('demoReference',{'category':seed['category'],'fields':seed.get('fields',{})});mode='synthetic-reference'
@@ -278,7 +297,7 @@ def create_server(port=8765,db_path=None,seed=True):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--port',type=int,default=8765);parser.add_argument('--db',type=Path)
     args=parser.parse_args();server=create_server(args.port,args.db)
-    print(f'Pharma Evidence v0.1: http://127.0.0.1:{server.server_port}',flush=True)
+    print(f'Pharma Evidence v0.2: http://127.0.0.1:{server.server_port}',flush=True)
     print('Research prototype. Synthetic examples are not clinical evidence. Press Ctrl+C to stop.',flush=True)
     try:server.serve_forever()
     except KeyboardInterrupt:pass

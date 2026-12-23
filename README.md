@@ -1,4 +1,4 @@
-# Pharma Evidence 0.1
+# Pharma Evidence 0.2
 
 Research prototype for evidence-linked pharmacovigilance literature review. It is not clinically validated or a production pharmacovigilance system. All five bundled examples are fictional, including their descriptions of medicines and events. They are not publications, patient reports, or medical evidence.
 
@@ -61,13 +61,13 @@ The adapter asks for structured fields with verbatim quotes, removes outputs who
 
 The `dist/` directory is also a standalone static app. Serve it over HTTP rather than opening `index.html` via `file://`. In this mode, data is saved only in this browser's localStorage, PDF extraction and live model processing are unavailable. There is no shared database, user authentication, or server-side audit trail. Do not treat browser storage as a reliable archive.
 
-The local server uses SQLite for documents, version snapshots and activity history. Neither mode provides verified user identities, production authorization, immutable regulatory records, electronic signatures or validated regulatory submissions. There is no MedDRA integration. CSV contains approved records only, with citations and explicit synthetic-data labels; CSV formula injection is escaped. JSON backup export is included; backup import/restore UI is not yet implemented.
+The local server uses SQLite for documents, version snapshots and activity history. Neither mode provides verified user identities, production authorization, immutable regulatory records, electronic signatures or validated regulatory submissions. There is no MedDRA integration. CSV contains approved records only, with citations and explicit synthetic-data labels; CSV formula injection is escaped. JSON export and additive backup import are included; see the backup section below.
 
 ## Tests
 
 ```powershell
-node --test tests/core.test.mjs
-python -m unittest discover -s backend -p test_server.py -v
+node --test
+python -m unittest discover -s backend -p 'test_*.py' -v
 ```
 
 Tests cover source quotes, approval prerequisites, immutable source text, stale writes, reopening and version snapshots, CSV protection, loopback origin restrictions and an adapter contract using a **mock** endpoint. They do not measure actual MedGemma performance.
@@ -85,3 +85,17 @@ The 12-week pilot plan shown in the UI is a proposal. Partnership with the facul
 ## GitHub Pages
 
 The `docs/` directory contains the self-contained browser demo. In repository Settings → Pages, select **Deploy from a branch**, then **main** and **/docs**. The static demo keeps data in the visitor's browser. It does not run the Python server or MedGemma. No real patient data, model tokens, local database, or private business documents are included in this repository.
+
+## Version 0.2: literature workflow and backup import
+
+[Open the live demo](https://srdjan-ethernal.github.io/pharma-evidence/) · [Watch the 48-second overview](https://srdjan-ethernal.github.io/pharma-evidence/Pharma_Evidence_Demo.mp4) (the video shows the original 0.1 interface).
+
+Literature can be filtered by category and status, searched and sorted by entry date or title. **Sledeci nepregledani** follows the current category/search/sort selection and skips approved records. Possible duplicates are suggested from DOI, matching source text or matching title. These are review prompts, not proof that two publications are the same. A deliberate duplicate import needs confirmation; the local API also enforces this check within its write transaction.
+
+**Rezervne kopije** exports a schema-version-1 JSON file and previews additive import from a prior file (up to 8 MB and 1,000 records). The complete file is validated before any record is inserted. A pre-existing document ID is always skipped, even when the backup contains newer annotations. Different source/title/text under the same ID is reported as a conflict and preserved without overwriting. New records retain source text, quotes, category, notes and synthetic labels, but start in review with no active reviewer or approval. The prior reviewer, status and version are kept as unverified provenance. Imported audit entries are not adopted as local history. Imported synthetic records use manual review rather than loading bundled reference annotations.
+
+This transfers current record snapshots; it is not a full SQLite/revision-history recovery tool. Use a separately managed database backup when historical revisions are required. Browser import writes the complete merged snapshot to localStorage before switching the displayed workspace; a storage failure leaves the displayed records unchanged. The local API uses a transaction for the whole import. Browser storage and multiple-tab editing still do not provide production multiuser concurrency or a trusted audit trail.
+
+## Build the standalone demo
+
+Run `python scripts/build_demo.py` after changing `dist/`. It creates both the root offline HTML and `docs/index.html` from the same source. `python scripts/build_demo.py --check` verifies that committed outputs match source. CI runs this check, the shipped HTML bootstrap test, workflow unit tests and local API/storage tests. No actual MedGemma performance is measured by these checks.
