@@ -1,0 +1,2 @@
+# Optional PDF text extraction. Core app uses the Python standard library.
+pypdf>=5.0,<7.0
