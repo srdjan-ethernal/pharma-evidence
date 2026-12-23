@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Pharma Evidence — istraživački radni prostor za proverljive podatke iz literature.">
+  <meta name="theme-color" content="#122e34">
+  <title>Pharma Evidence — radni prostor</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="refinements.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Pređi na sadržaj</a>
+  <div id="app"><div class="loading-screen"><span class="brand-mark">P<span>e</span></span><p>Otvaranje radnog prostora…</p></div></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <dialog id="import-dialog" aria-labelledby="import-title">
+    <form id="import-form">
+      <div class="dialog-heading"><div><span class="eyebrow">NOVA LITERATURA</span><h2 id="import-title">Dodaj rad u pregled</h2></div><button type="button" class="icon-button" data-close="import-dialog" aria-label="Zatvori">✕</button></div>
+      <p class="muted">Unesi tekst ili učitaj datoteku. Za demonstraciju koristi javnu literaturu koju smeš da obrađuješ.</p>
+      <label>Naslov rada<input name="title" required maxlength="240" placeholder="Naslov publikacije ili istraživačkog zapisa"></label>
+      <div class="form-grid"><label>Izvor / DOI<input name="source" maxlength="400" placeholder="DOI ili naziv izvora"></label><label>Jezik<select name="language"><option value="en">Engleski</option><option value="sr">Srpski</option><option value="other">Drugi jezik</option></select></label></div>
+      <label>Datoteka <span class="optional">opciono</span><input id="file-input" type="file" accept=".txt,.md,.pdf,application/pdf,text/plain"></label>
+      <p class="file-hint muted" id="file-hint">TXT i MD rade u pregledaču. PDF izdvajanje teksta zahteva lokalni servis; skenirani PDF zahteva OCR.</p>
+      <label>Tekst za pregled<textarea name="text" rows="8" maxlength="150000" placeholder="Nalepi sažetak ili puni tekst rada…"></textarea></label>
+      <label class="checkbox-label"><input name="rights" type="checkbox" required>Imam odgovarajuće pravo da koristim ovaj materijal za ovu obradu.</label>
+      <p id="import-error" class="form-error" role="alert"></p>
+      <div class="dialog-actions"><button type="button" class="button secondary" data-close="import-dialog">Otkaži</button><button type="submit" class="button primary">Dodaj u radni red</button></div>
+    </form>
+  </dialog>
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title"><form method="dialog"><h2 id="confirm-title">Potvrda</h2><p id="confirm-message"></p><div class="dialog-actions"><button class="button secondary" value="cancel">Otkaži</button><button id="confirm-action" class="button primary" value="confirm">Potvrdi</button></div></form></dialog>
+  <noscript>Za ovaj radni prostor potreban je JavaScript.</noscript>
+</body>
+</html>
