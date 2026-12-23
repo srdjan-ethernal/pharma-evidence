@@ -1,4 +1,4 @@
-# Pharma Evidence 0.2
+# Pharma Evidence 0.3
 
 Research prototype for evidence-linked pharmacovigilance literature review. It is not clinically validated or a production pharmacovigilance system. All five bundled examples are fictional, including their descriptions of medicines and events. They are not publications, patient reports, or medical evidence.
 
@@ -77,7 +77,7 @@ Tests cover source quotes, approval prerequisites, immutable source text, stale 
 - Confirm the academic protocol, source rights and annotated evaluation corpus.
 - Run and evaluate an actual MedGemma server on approved material.
 - Add verified multiuser identities and roles before collaborative clinical-data use.
-- Implement independent annotation, adjudication, frozen test partitions and measured quality metrics.
+- Enforce independent annotation using authenticated accounts, and add frozen test partitions plus task-performance evaluation.
 - Add licensed terminology, monitored source ingestion and qualified downstream integrations only after validation.
 
 The 12-week pilot plan shown in the UI is a proposal. Partnership with the faculty and model performance have not been established.
@@ -99,3 +99,15 @@ This transfers current record snapshots; it is not a full SQLite/revision-histor
 ## Build the standalone demo
 
 Run `python scripts/build_demo.py` after changing `dist/`. It creates both the root offline HTML and `docs/index.html` from the same source. `python scripts/build_demo.py --check` verifies that committed outputs match source. CI runs this check, the shipped HTML bootstrap test, workflow unit tests and local API/storage tests. No actual MedGemma performance is measured by these checks.
+
+## Version 0.3: paired pilot category assessments
+
+Open **Pilot procene** and select a document and workstation A or B. Each assessment uses source text rather than the document's working category or extracted model fields. A reviewer supplies a name, category P/S/N/U, a rationale and an explicit source-review confirmation. Submitted assessments are locked for that round. A and B must have different normalized names. After both are submitted, their categories and rationales appear together. A third, differently named reviewer records a final P/S/N category and a reason of at least 20 characters, even when the initial categories agree.
+
+These are category assessments, not independent field-level reference annotations. The user interface withholds the other workstation's assessment before both submissions; this is not a security boundary. Names are self-declared, all saved data is readable by a person with access to the workspace, and the application does not authenticate distinct people or enforce experimental independence. Account separation and server-side access controls are required for a real blinded multiuser study.
+
+Pilot actions do not reclassify or approve the main record. Approved records must first be reopened through the existing expert-review workflow. Pilot actions use document versions, preserve SQLite revision snapshots, and record the self-declared actor. A new round requires a named coordinator, reason and confirmation; prior rounds are archived, not overwritten. Up to 20 rounds may be archived per record in this prototype.
+
+The dashboard shows started records, complete pairs, category disagreements and adjudicated records. Descriptive agreement is exact category agreement among current pairs where both chose P/S/N. Pairs containing U and incomplete pairs are reported separately and excluded from that percentage. No score is shown with a zero denominator. This is not model accuracy, sensitivity, F1 or a clinical validation result. **Izvezi pilot CSV** includes active and archived rounds, rationales, final categories and synthetic labels; spreadsheet formula escaping also applies here.
+
+JSON backup export retains the raw current pilot data inside each document, but additive backup import deliberately does not activate old pilot votes or adjudications. Keep the original JSON and pilot CSV to retain those research records. Full revision-history recovery requires a managed database backup. Tests exercise reviewer separation by name, locked submissions, version conflicts, adjudication prerequisites, preserved rounds, dashboard denominators and import behavior. They do not establish scientific independence or actual MedGemma quality.

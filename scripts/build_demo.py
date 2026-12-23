@@ -12,7 +12,7 @@ def build():
     app=inline('app.js').replace("await (await fetch('demo-data.json')).json()",'structuredClone(BUNDLED_DEMO)')
     # A self-contained browser demo never probes an unrelated origin's API.
     app=app.replace("try{const r=await fetch('/api/health'", "try{throw new Error('Static browser demo');const r=await fetch('/api/health'")
-    script='const BUNDLED_DEMO = '+data+';\n'+inline('core.js')+'\nconst e=escapeHtml;\n'+inline('workspace.js')+'\n'+app
+    script='const BUNDLED_DEMO = '+data+';\n'+inline('core.js')+'\nconst e=escapeHtml;\n'+inline('workspace.js')+'\n'+inline('pilot.js')+'\n'+app
     html=read('index.html')
     html=re.sub(r'  <link rel="icon"[^\n]+\n','',html)
     html=html.replace('  <link rel="stylesheet" href="styles.css">','  <style>'+read('styles.css')+'\n'+read('refinements.css')+'</style>')

@@ -5,6 +5,7 @@ import urllib.error, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from workspace import prepare_restore, duplicates
+from pilot import apply_pilot_action
 
 ROOT=Path(__file__).resolve().parents[1]
 FIELDS=('drug','event','dose','onset','outcome','context')
@@ -55,10 +56,11 @@ class Store:
             return json.loads(row[0])
     def audit(self):
         with self.lock: return sorted([json.loads(r[0]) for r in self.db.execute('SELECT payload FROM audit')],key=lambda a:a['at'],reverse=True)
-    def event(self,action,doc=None,detail=''):
+    def event(self,action,doc=None,detail='',actor=None):
         item={'id':str(uuid.uuid4()),'action':action,'documentId':doc.get('id','') if doc else '',
               'title':doc.get('title','Radni prostor') if doc else 'Radni prostor','at':now(),
               'actor':doc.get('reviewer','').strip() or 'Lokalni istraživač' if doc else 'Lokalni istraživač','detail':detail}
+        if actor is not None:item['actor']=actor
         self.db.execute('INSERT INTO audit VALUES(?,?)',(item['id'],json.dumps(item,ensure_ascii=False)))
     def _write(self,doc):
         raw=json.dumps(doc,ensure_ascii=False)
@@ -87,6 +89,14 @@ class Store:
                 raise ConflictError('Moguci duplikat vec postoji. Osvezi spisak i potvrdi zaseban unos ako je potreban.')
             self._write(doc);self.event('document.created',doc,'Pravo obrade potvrdjeno u interfejsu.'+(' Moguci duplikat je namerno dodat.' if data.get('allowDuplicate') is True else ''))
         return doc
+    def pilot_action(self,id,data):
+        with self.lock,self.db:
+            old=self.get(id)
+            if data.get('version')!=old['version']:raise ConflictError('Zapis je izmenjen u drugoj sesiji. Osveži pre nastavka.')
+            try:result=apply_pilot_action(old,data,now())
+            except ValueError as ex:raise ValidationError(str(ex)) from ex
+            self._write(result['doc']);self.event(result['action'],result['doc'],result['detail'],actor=result['actor'])
+            return result['doc']
     def preview_restore(self,backup):
         with self.lock:
             try:return prepare_restore(backup,self.all(),now())
@@ -191,7 +201,7 @@ def model_request(text,config=None):
     return {'category':category,'fields':clean,'warnings':warnings}
 
 class Handler(BaseHTTPRequestHandler):
-    server_version='PharmaEvidence/0.2'
+    server_version='PharmaEvidence/0.3'
     def json_response(self,status,data):
         raw=json.dumps(data,ensure_ascii=False).encode();self.send_response(status)
         self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(raw)))
@@ -215,7 +225,7 @@ class Handler(BaseHTTPRequestHandler):
         if not self.valid_host():return self.json_response(403,{'error':'Nedozvoljen Host.'})
         path=urllib.parse.urlsplit(self.path).path
         if path=='/api/health':
-            c=model_config();return self.json_response(200,{'service':'pharma-evidence','version':'0.2.0','modelConfigured':bool(c['url'] and c['name'])})
+            c=model_config();return self.json_response(200,{'service':'pharma-evidence','version':'0.3.0','modelConfigured':bool(c['url'] and c['name'])})
         if path=='/api/documents':return self.json_response(200,self.server.store.all())
         if path=='/api/audit':return self.json_response(200,self.server.store.audit())
         if path.startswith('/api/'):return self.json_response(404,{'error':'Nepoznata API putanja.'})
@@ -238,7 +248,7 @@ class Handler(BaseHTTPRequestHandler):
             if method=='POST' and path=='/api/workspace/restore':return self.json_response(200,store.restore(data))
             if method=='POST' and path=='/api/demo/seed':return self.json_response(200,{'added':store.seed()})
             if method=='POST' and path=='/api/audit/export':
-                if data.get('action') not in ('export.csv','export.json'):raise ValidationError('Neispravna radnja.')
+                if data.get('action') not in ('export.csv','export.json','export.pilot.csv'):raise ValidationError('Neispravna radnja.')
                 with store.lock,store.db:store.event(data['action'])
                 return self.json_response(200,{'ok':True})
             if method=='POST' and path=='/api/extract/pdf':
@@ -262,10 +272,11 @@ class Handler(BaseHTTPRequestHandler):
                     return self.json_response(200,{'text':text,'pages':len(reader.pages)})
                 except ValidationError:raise
                 except Exception:raise ValidationError('Tekst nije moguće izdvojiti iz ovog PDF-a.')
-            match=re.fullmatch(r'/api/documents/([A-Za-z0-9-]+)(?:/(analyze|reopen))?',path)
+            match=re.fullmatch(r'/api/documents/([A-Za-z0-9-]+)(?:/(analyze|reopen|pilot))?',path)
             if match:
                 id,action=match.groups()
                 if method=='PUT' and not action:return self.json_response(200,store.update(id,data))
+                if method=='POST' and action=='pilot':return self.json_response(200,store.pilot_action(id,data))
                 if method=='POST' and action=='reopen':return self.json_response(200,store.reopen(id,data.get('version')))
                 if method=='POST' and action=='analyze':
                     doc=store.get(id)
@@ -297,7 +308,7 @@ def create_server(port=8765,db_path=None,seed=True):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--port',type=int,default=8765);parser.add_argument('--db',type=Path)
     args=parser.parse_args();server=create_server(args.port,args.db)
-    print(f'Pharma Evidence v0.2: http://127.0.0.1:{server.server_port}',flush=True)
+    print(f'Pharma Evidence v0.3: http://127.0.0.1:{server.server_port}',flush=True)
     print('Research prototype. Synthetic examples are not clinical evidence. Press Ctrl+C to stop.',flush=True)
     try:server.serve_forever()
     except KeyboardInterrupt:pass
