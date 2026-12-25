@@ -45,6 +45,8 @@ Tim treba da doda sopstvene dozvoljene primere pre prihvatanja pravila. Sinteti�
 
 ## 5. Korpus i poreklo izvora
 
+Za evidenciju pojedinačnih pokušaja bibliografske/statusne provere pogledati [SOURCE_CHECKS.md](SOURCE_CHECKS.md) i prazan CSV predložak. To je zaseban ručni radni list, ne novi aplikacioni mehanizam niti zamena za registar prava obrade.
+
 Koordinator vodi **privatni** registar van javnog repozitorijuma. Za svaki dokument beleži: lokalni ID, bibliografski identifikator/DOI kada postoji, datum pristupa, dozvolu za obradu, izvor i tip dostupnog teksta (sažetak/puni tekst), jezik, verziju/izdanje, način izdvajanja teksta, poznate ispravke ili povlačenje publikacije i ručno dodeljenu grupu povezanih publikacija/slučajeva. Ako nešto nije provereno, upisati „neprovereno”, bez zaključka da promena ne postoji. Preuzimanje, licencu i bibliografski identitet ne potvrđuje samo postojanje DOI-a.
 
 Registar je predloženi ručni postupak; aplikacija nema sva ova posebna polja ni automatsku proveru povlačenja. Ne unositi nepotrebne identifikatore pacijenata. Objavljen članak nije automatska dozvola za redistribuciju. Sadržaj stvarnog korpusa, razlozi procena i dokaz pristupa ostaju u odobrenom privatnom skladištu.

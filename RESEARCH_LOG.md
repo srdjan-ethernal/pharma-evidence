@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-25 — provider-specific source-status register
+
+Baseline inspected: main `d0b15d41e76d6821ed72f95320408a9aee9117cf`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the remote tree. Current README, protocol, evaluation guide, source and earlier findings were reread; an isolated source copy was verified against the remote Git tree. The denied browser route was not retried, and existing data/checkouts were preserved.
+
+New primary sources checked on 2026-12-25: [Crossref Crossmark](https://www.crossref.org/documentation/crossmark/) cautions that its presence is not a guarantee; [NLM's linked-citation policy](https://www.nlm.nih.gov/bsd/policy/errata.html) describes correction/retraction and other links; [Crossref retrieval documentation](https://www.crossref.org/documentation/retrieve-metadata/) describes deposited/enriched metadata and logging of anonymous API requests. These findings support recording scope, timing and evidence rather than a global verified flag. No actual publication was screened in this iteration.
+
+The prior protocol requested a private source register but supplied no reusable worksheet. Added [SOURCE_CHECKS.md](SOURCE_CHECKS.md), a header-only CSV template and two clearly fictional example rows with no real DOI/PMID. Proposed statuses distinguish not checked, unavailable, inconclusive, update found and no update found in one provider at a specific time. Manual eligibility/hold decisions are separate from P/S/N/U, and an update does not silently delete prior annotations. The worksheet is not imported/enforced by the app or evaluation CLIs. No runtime, database or demo content changed.
+
+Local checks cover CSV shape, empty template, explicit synthetic examples, ID/back-reference consistency, UTF-8, Markdown targets and generated-demo sync. Existing CI must pass on a separate branch before expected-SHA non-forced main publication and Pages confirmation. No new test suite or live bibliographic requests were added. Private populated registers/evidence must stay outside the repository; the files do not prove permissions, source reliability, anonymity or completed checks.
+
+Next priority: review the protocol and worksheet with the pilot team, retain decisions privately, and execute actual browser cases B01–B14 in an authorized environment. Only then apply agreed source checks to an authorized corpus. Automated provider integration should wait for an agreed data-sharing policy and demonstrated need; no model or clinical-validation claim is supported here.
+
 ## 2026-12-25 — draft annotation protocol for departmental review
 
 Baseline inspected: main `01a507184a18683718a10e7eb0cb840313a27667`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the remote tree. Current README, research log, browser worksheet, evaluation guide and category/pilot code were read from the pinned remote version. An isolated source copy was verified against the current Git tree; existing workspaces/data were preserved. The blocked browser route was not retried.

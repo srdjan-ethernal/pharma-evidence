@@ -1,0 +1,3 @@
+record_id,document_id,source_version,synthetic,doi,pmid,provider,checked_at_utc,check_status,identity_status,notice_type,notice_identifier,evidence_ref,decision,reason,reviewer_code,protocol_version,supersedes_record_id
+SYN-CHECK-001,SYN-DOC-001,fictional-v1,true,,,fictional-provider,,not_checked,not_checked,,,,pending,Fictional training row; no source check performed.,SYN-OP,draft-0.1,
+SYN-CHECK-002,SYN-DOC-001,fictional-v1,true,,,fictional-provider,2026-12-25T00:00:00Z,update_found,matched,correction,https://example.invalid/fictional-correction,FICTIONAL-EVIDENCE-NOT-A-FILE,hold,Simulated correction for training only; no real lookup or evidence.,SYN-OP,draft-0.1,SYN-CHECK-001
