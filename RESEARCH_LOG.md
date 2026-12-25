@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-25 — repeatable synthetic component-and-CLI rehearsal
+
+Baseline inspected: main `027431286953b653898e9d61283a540b2613eb6b`, with successful CI/Pages and no open issues or active workflow returned. Current README, source, evaluation guide and prior research results were reread from a pinned remote source copy; no project AGENTS.md was present. The unavailable desktop is not used; the isolated cloud source copy does not touch existing checkouts or user databases.
+
+The [official Google MedGemma setup guide](https://developers.google.com/health-ai-developer-foundations/medgemma/get-started), rechecked on 2026-12-25, distinguishes model deployment and task-specific adaptation/evaluation from cookbook starting points. No new vendor benchmark claim is made here. The practical gap was that the local corpus/matching/policy CLIs had separate tests but no single operator-facing way to exercise their artifact handoffs.
+
+Added `backend/rehearsal.py` and [REHEARSAL.md](REHEARSAL.md). The command seeds only the five bundled fictional documents into temporary SQLite storage, supplies simulated role-bound A/B/adjudication claims, freezes/verifies the reference export through the actual CLIs, writes the fixture policy, and uses a loopback mock through the existing adapter/store components for four outputs. It then invokes the real matching/reporting CLIs and asserts five total, four matched, three decided, one U and one missing output. Coverage 3/5 and an insufficient-coverage status are scripted expected outcomes, not model-performance results.
+
+The rehearsal exports nine clearly described local artifacts into a new directory only. No model weights, real accounts/passwords, patient records, model credentials or working database are used. It explicitly does not test browser behavior or login; simulated identity claims are not authenticated accounts. Synthetic processing uses the core mock adapter path, while the live application retains its separate authored-demo handling. Temporary storage/service cleanup and refusal to overwrite existing output are tested. Failures may leave partial outputs, and completion requires the summary marker.
+
+Two new integration tests cover the complete component/CLI chain, snapshot verification, preserved synthetic flags, coverage counts, scope flags, absence of exported SQLite files and existing-output preservation. Full existing tests and the standalone build check run before publication. Exact test totals and CI/Pages outcomes are reported with completion.
+
+Next priority: use this rehearsal for an operator walkthrough, then define acceptance checks for the actual authenticated browser workflow and departmental protocol. Actual model evaluation still requires an authorized representative corpus, agreed reference rules and a separately managed model deployment. No scientific or institutional readiness is inferred from software rehearsal success.
+
 ## 2026-12-25 — corpus-bound descriptive reporting policy
 
 Baseline inspected: main `9eb3ebbf8e32b7b41a51d6f84da6e2d6bdda5b01`, successful CI/Pages and no open issues or active workflow returned. README, evaluation guide and prior results were reread. The desktop was unavailable; current sources were retrieved into an isolated cloud copy, preserving all user checkouts and databases. No project AGENTS.md was found in the remote tree.
