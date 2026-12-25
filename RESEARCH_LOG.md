@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-25 — blocked browser attempt and external-dialog session cleanup
+
+Baseline inspected: main `ab6d9035facbdecba1ecc6afdd2a87714c741849`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the remote tree. README, source, acceptance worksheet and prior results were read from a fresh pinned cloud copy. Existing checkouts/databases were untouched.
+
+New primary source for this iteration: [OWASP Session Management Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html), sections on sensitive-content caching and client defenses, checked on 2026-12-25. It recommends `no-store` for sensitive session responses and cautions that browser-close handlers cannot replace server expiration. The API already sends `no-store`; no duplicate cache-header change was needed. No new MedGemma performance claim or repeated vendor finding is presented.
+
+The planned authenticated browser walkthrough was blocked before page inspection: cloud navigation to the temporary loopback server failed, then browser URL policy denied inspection. The server was stopped and its temporary directory cleaned. No bypass was attempted. All browser cases remain NOT RUN; [AUTH_UAT.md](AUTH_UAT.md) records the attempt and required follow-up.
+
+Verified source finding: import and confirmation dialogs sit outside `#app`, but `clearAccount()` previously cleared only workspace state/root rendering. Engineering response: reset the import form and file/rights selection, clear dialog messages and prior toast, close both dialogs and cancel a pending confirmation on session cleanup. This is a bounded client UI fix inferred from source, not an observed browser exploit or clinical requirement. It does not prove memory erasure, browser-history safety or cancellation of already-running asynchronous operations.
+
+Three regression cases execute the generated HTML in a Node VM with a simulated DOM, testing logout, 401 and the registered session timer; pending confirmation must resolve false. Full Node/Python suites, JS syntax and standalone build synchronization are checked before branch publication. Exact totals and deployment outcomes are recorded in Actions and the completion report. No real patient data, model inference or persistent credentials were used or exported.
+
+Next priority: complete B01–B13 with actual browser evidence in an authorized local environment; separately check late network/file-read completion across session changes. Departmental annotation protocol, authorized representative corpus and actual MedGemma validation remain prerequisites for a research pilot beyond this synthetic demonstration.
+
 ## 2026-12-25 — temporary authenticated HTTP rehearsal and browser worksheet
 
 Baseline inspected: main `b8484640c583fb354262c0027fa651ea3695d596`, successful CI/Pages, no open issues or active workflow returned and no AGENTS.md in the remote tree. README, source and prior rehearsal results were reread from an isolated pinned cloud copy. The unavailable desktop and existing databases/checkouts are not used.

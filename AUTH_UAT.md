@@ -51,8 +51,19 @@ Record application commit, browser/version, local setup, operator, date, actual 
 | B10 | Inspect browser storage for the isolated account-mode session | No authenticated source records, passwords or session tokens written by the app into localStorage | NOT RUN |
 | B11 | Simulate API unavailability during startup and refresh | Service-unavailable state; prior browser-demo records do not open as an authenticated fallback | NOT RUN |
 | B12 | Visit the report as coordinator, select a cohort and export its aggregate CSV | Counts/selection match; CSV excludes document text and reviewer names; export is logged | NOT RUN |
+| B13 | As coordinator, fill the import dialog (including a file); let the session expire. Repeat with a pending confirmation and with logout/401 | Dialogs close, import fields/file/rights reset, confirmation is cancelled, and the login view is available | NOT RUN |
 
 Browser Back/forward restoration, refresh, multi-profile behavior and storage inspection must be observed in the actual chosen browser; HTTP success alone cannot establish them. Earlier unit tests are supporting evidence, not a substitute for this worksheet. A failed or unobserved row remains open; never mark the full browser workflow accepted based only on the automated script.
+
+## Attempt record — 2026-12-25
+
+Application baseline: `ab6d9035facbdecba1ecc6afdd2a87714c741849`. The cloud source copy was used to start a temporary authenticated loopback server on port 18765 with four temporary role accounts and bundled fictional records. No model was configured. The cloud Chrome navigation returned `ERR_CONNECTION_REFUSED`; subsequent inspection was denied by browser URL policy. No page DOM, screenshots, browser version, storage inspection or role workflow was obtained. The service was stopped and temporary storage was removed; no credentials or database are published. No alternative network route was attempted.
+
+Outcome: **BLOCKED before B01**. Every browser case remains NOT RUN, including the newly added B13. This is an environment/access limitation, not an observed application UI failure or a passed UAT.
+
+Separate source review found that import/confirmation dialogs live outside `#app`: replacing the workspace with the login view did not reset or close them. The session cleanup now resets the import form (including file selection and rights checkbox), clears dialog messages/old toast, closes both dialogs and cancels a pending confirmation. Three Node VM regression cases exercise shipped HTML handlers for logout, a 401 response and the actual registered client timeout callback, using a simulated DOM. They do not establish real browser rendering, Back/forward-cache behavior, cancellation of in-flight operations or secure erasure from browser/process memory.
+
+Next action: run B01–B13 in an authorized local browser setup; retain private evidence and resolve failures before accepting the workflow. In-flight request/file-read behavior across session changes also needs a separate focused check.
 
 ## Scope and source
 

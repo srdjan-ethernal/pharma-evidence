@@ -326,7 +326,13 @@ async function api(path,options={}){
  return data;
 }
 function armSession(){if(!state.user)return;clearTimeout(sessionTimer);const deadline=Math.min(Date.now()+30*60*1000,state.absoluteExpires*1000);sessionTimer=setTimeout(()=>{clearAccount();render();toast('Sesija je istekla. Prijavi se ponovo.');},Math.max(0,deadline-Date.now()));}
-function clearAccount(){clearTimeout(sessionTimer);state.absoluteExpires=0;state.user=null;state.csrf=null;state.docs=[];state.audit=[];state.selected=null;state.dirty=false;state.pilotDirty=false;state.restore=null;state.restoreBackup=null;state.restoreName='';state.quote='';state.highlight='';state.search='';state.reportCohort='all';state.reportStage='all';state.reportPage=0;}
+function clearAccount(){clearTimeout(sessionTimer);state.absoluteExpires=0;state.user=null;state.csrf=null;state.docs=[];state.audit=[];state.selected=null;state.dirty=false;state.pilotDirty=false;state.restore=null;state.restoreBackup=null;state.restoreName='';state.quote='';state.highlight='';state.search='';state.reportCohort='all';state.reportStage='all';state.reportPage=0;
+ // These dialogs live outside #app, so rendering the login view cannot clear them.
+ document.querySelector('#import-form').reset();
+ for(const id of ['import-error','confirm-message'])document.querySelector('#'+id).textContent='';
+ for(const id of ['import-dialog','confirm-dialog']){const dialog=document.querySelector('#'+id);if(dialog.open)dialog.close('cancel');}
+ clearTimeout(toastTimer);toastEl.textContent='';toastEl.classList.remove('visible');
+}
 async function fetchAudit(){return state.authRequired&&state.user?.role!=='coordinator'?[]:api('/audit');}
 async function loadServerWorkspace(){state.docs=await api('/documents');state.audit=await fetchAudit();state.selected=state.docs.find(d=>d.id===state.selected)?.id||state.docs[0]?.id;}
 function bindLogin(){

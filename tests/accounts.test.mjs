@@ -19,12 +19,12 @@ test('account UI exposes the assigned workstation and escapes account names',()=
 
 async function harness(){
  const script=readFileSync(new URL('../docs/index.html',import.meta.url),'utf8').match(/<script type="module">([\s\S]*?)<\/script>/)[1];
- const memory=new Map(),elements=new Map(),requests=[];let expire=false;
- const item=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',classList:{add(){},remove(){}},querySelectorAll:()=>[],querySelector:()=>({disabled:false}),elements:{}});return elements.get(id);};
+ const memory=new Map(),elements=new Map(),requests=[],timers=new Map();let expire=false,timerId=0;
+ const item=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',classList:{add(){},remove(){}},querySelectorAll:()=>[],querySelector:()=>({disabled:false}),elements:{},reset(){for(const field of Object.values(this.elements)){field.value='';field.checked=false;}},close(value){this.open=false;this.returnValue=value;this.onclose?.();}});return elements.get(id);};
  const privateDoc=makeDocument({title:'Private local workspace',text:'PRIVATE_SOURCE_MARKER from an isolated authentication test.'});
  const context=createContext({document:{querySelector:item,querySelectorAll:()=>[]},window:{addEventListener(){},scrollTo(){}},
    localStorage:{getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)},AbortSignal,TextEncoder,structuredClone,console,Intl,Date,
-   setTimeout:()=>0,clearTimeout(){},fetch:async(path,options={})=>{
+   setTimeout:(callback,delay)=>{const id=++timerId;timers.set(id,{callback,delay});return id;},clearTimeout:id=>timers.delete(id),fetch:async(path,options={})=>{
      requests.push({path,options});
      let result,status=200;
      if(path==='/api/auth/login')result={user:USER,csrf:'test-csrf-token',expiresAt:Date.now()/1000+28800};
@@ -37,7 +37,7 @@ async function harness(){
  runInContext('state.server=true;state.authRequired=true;clearAccount();render()',context);
  item('#login-form').elements={username:{value:'rater-a'},password:{value:'Isolated test passphrase!'}};
  await item('#login-form').onsubmit({preventDefault(){}});
- return {memory,item,context,requests,expire:()=>{expire=true;}};
+ return {memory,item,context,requests,expire:()=>{expire=true;},timeout:()=>{const timer=[...timers.values()].find(t=>t.delay>60*1000);assert.ok(timer);timer.callback();}};
 }
 test('login and logout handlers keep private documents and session tokens out of browser storage',async()=>{
  const app=await harness();
@@ -53,6 +53,25 @@ test('expired authenticated requests clear the displayed private workspace witho
  await assert.rejects(runInContext("api('/documents')",app.context),/Session expired/);
  assert.match(app.item('#app').innerHTML,/id="login-form"/);assert.equal(runInContext('state.user',app.context),null);assert.equal(runInContext('state.server',app.context),true);
  assert.ok(![...app.memory.values()].join('').includes('PRIVATE_SOURCE_MARKER'));
+});
+for(const end of ['logout','401','timer'])test(`session ${end} clears external import fields and cancels pending confirmation`,async()=>{
+ const app=await harness();
+ app.item('#import-form').elements={title:{value:'Fictional private title'},source:{value:'Private source'},text:{value:'PRIVATE_IMPORT_MARKER'},file:{value:'fixture.txt'},rights:{checked:true}};
+ app.item('#import-dialog').open=true;
+ app.item('#confirm-dialog').showModal=function(){this.open=true;};
+ app.item('#confirm-dialog').addEventListener=function(type,callback){assert.equal(type,'close');this.onclose=callback;};
+ app.item('#confirm-dialog').returnValue='confirm';
+ const pending=runInContext("confirm('Private confirmation text')",app.context);
+ app.item('#import-error').textContent='Private validation text';app.item('#toast').textContent='Private notification';
+ if(end==='logout')await runInContext("action('logout')",app.context);
+ else if(end==='401'){app.expire();await assert.rejects(runInContext("api('/documents')",app.context),/Session expired/);}
+ else app.timeout();
+ assert.equal(await pending,false);
+ assert.equal(app.item('#import-dialog').open,false);assert.equal(app.item('#confirm-dialog').open,false);
+ for(const field of Object.values(app.item('#import-form').elements)){assert.ok(!field.value);assert.ok(!field.checked);}
+ for(const id of ['#confirm-message','#import-error'])assert.equal(app.item(id).textContent,'');
+ assert.ok(!app.item('#toast').textContent.includes('Private notification'));
+ assert.match(app.item('#app').innerHTML,/id="login-form"/);
 });
 test('server startup failure does not open cached browser documents',async()=>{
  const html=readFileSync(new URL('../docs/index.html',import.meta.url),'utf8');
