@@ -50,6 +50,39 @@ The JSON output contains IDs, reference/prediction categories, run IDs, warning 
 
 ## Limits and next step
 
+### Explicit descriptive reporting policy
+
+Before reviewing model results, the study team should specify which partitions and category grouping it intends to inspect and what coverage is acceptable. The separate `backend/evaluation_policy.py` tool requires a JSON policy with every field explicitly supplied; there is no default positive mapping or threshold. The policy is bound to the manifest's canonical SHA-256 and protocol label. For example, **this is only a software-usage illustration, not an approved scientific policy**:
+
+```json
+{
+  "schemaVersion": 1,
+  "label": "replace-with-your-approved-policy-label",
+  "protocol": "replace-with-the-manifest-protocol",
+  "manifestSha256": "replace-with-the-canonical-manifest-digest",
+  "partitions": ["test"],
+  "positiveCategories": ["P", "S"],
+  "minimumDecidedCoverage": 1.0,
+  "abstentions": "separate",
+  "missing": "separate"
+}
+```
+
+Obtain the digest using the same canonical serialization as the application (not the file's byte digest):
+
+```text
+python -c "import sys; sys.path.insert(0, 'backend'); from evaluation import read_json,digest; print(digest(read_json('data/evaluation/corpus-v1.json')))"
+python backend/evaluation_policy.py --reference-workspace data/evaluation/reference-workspace.json --manifest data/evaluation/corpus-v1.json --predictions data/evaluation/prediction-workspace.json --policy data/evaluation/policy-v1.json --output data/evaluation/policy-report-v1.json
+```
+
+`positiveCategories` must explicitly choose P, S or both; N remains outside that chosen positive group. This is a category grouping, not regulatory case validity or a clinical diagnosis. `partitions` must explicitly choose one or more unique development/validation/test partitions. The finite coverage threshold must be 0-1 inclusive; even an explicit zero threshold is only an operator setting, not scientific adequacy. The tool cannot determine whether any choice was agreed by the faculty or specified before model outputs were seen.
+
+The report recomputes matching from the original inputs and produces a 3-by-5 table: reference P/S/N against predicted P/S/N/U/MISSING. It also provides grouped positive/negative counts with separate U and MISSING columns, exclusion reasons and synthetic counts. `decidedCoverage` is **decided P/S/N outputs divided by every selected frozen record**; U and missing/excluded records stay in the denominator. Numerator, denominator and fraction are all reported. An empty selected partition yields `no_records` and a null fraction, never a passing zero-sample result.
+
+`coverage_met` means only that the declared coverage threshold was reached; `insufficient_coverage` means it was not. Neither is a model-quality or clinical pass/fail result. The report computes no sensitivity, specificity, F1 or accuracy. It does not impute U/missing outputs as correct/incorrect. Policy and manifest digests, the complete policy and configuration labels remain in the output. Individual document/account IDs and extracted text are not included, but small-cell counts, labels and protocol details can still be sensitive. Files remain unsigned and exclusive-create; no policy immutability or approval is attested. Global matcher consistency checks run before partition selection, including rejecting mixed matched configurations anywhere in the input snapshot.
+
+The reporting rationale draws on the [FDA's March 13, 2007 statistical guidance for diagnostic tests](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/statistical-guidance-reporting-results-studies-evaluating-diagnostic-tests-guidance-industry-and-fda), particularly reporting/accounting and equivocal-result sections. Its discussion of incomplete outcomes and limits on interpreting agreement is useful by analogy. This literature-review prototype is not a diagnostic device, and this tool is not a claim of FDA compliance or an implementation of that guidance's full statistical methods.
+
 The manifest remains a sensitive local artifact: document/account IDs and categories can identify participants or leak study information. Digests do not anonymize data. It is an unsigned snapshot; an owner can change it and recompute a different valid snapshot. Use an independently retained approved copy and appropriate access/change controls. This tool does not enforce database immutability, hide a test set from developers, detect pretraining contamination, validate source rights, or provide regulatory ICSR qualification.
 
-Next: agree a reference-label protocol and corpus grouping with the academic team and retain an approved manifest outside the development workflow. Define the positive category mapping, handling of U/missing outputs and required coverage before introducing category-performance metrics. Field-level evaluation requires separate field-reference annotations and matching rules. No model-performance score is produced here.
+Next: obtain an agreed reference-label/grouping protocol and descriptive reporting policy, retain approved copies outside the development workflow, and exercise the complete workflow on an authorized representative corpus. Any later category-performance measures require an explicit scientific interpretation of the reference labels, missingness and sampling. Field-level evaluation requires separate field-reference annotations and matching rules. No model-performance score is produced here.

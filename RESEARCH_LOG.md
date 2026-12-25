@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-25 — corpus-bound descriptive reporting policy
+
+Baseline inspected: main `9eb3ebbf8e32b7b41a51d6f84da6e2d6bdda5b01`, successful CI/Pages and no open issues or active workflow returned. README, evaluation guide and prior results were reread. The desktop was unavailable; current sources were retrieved into an isolated cloud copy, preserving all user checkouts and databases. No project AGENTS.md was found in the remote tree.
+
+New primary source consulted on 2026-12-25: [FDA Statistical Guidance on Reporting Results from Studies Evaluating Diagnostic Tests](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/statistical-guidance-reporting-results-studies-evaluating-diagnostic-tests-guidance-industry-and-fda), issued March 13, 2007. Its reporting and statistically-inappropriate-practices sections caution against dropping equivocal outcomes and overstating performance when the comparator is not an established reference standard. This is methodological context by analogy, not a claim that the guidance governs this research workspace or that its annotations are a diagnostic reference standard.
+
+Engineering inference: before adding performance percentages, make partition selection, category grouping and coverage rules explicit, tied to the frozen corpus, and retain every selected record in descriptive accounting. Added `backend/evaluation_policy.py` with a fully specified policy, canonical manifest binding, coverage numerator/denominator, 3-by-5 category counts and grouped counts that retain U and MISSING columns. No sensitivity/specificity/F1/accuracy is computed. A coverage status is not a model-quality result, and an empty partition cannot pass. The policy is operator-declared, not evidence of prior specification, faculty approval or scientific adequacy.
+
+Eight new tests cover U/missing denominator accounting, alternative explicit mappings, empty partitions, invalid/unbound policies, all fifteen category cells, aggregate privacy and exclusive CLI output. Fixtures are fictional; full backend/interface suites and the standalone check run before publication. No actual MedGemma inference or real patient/publication data was processed. Outputs remain sensitive and unsigned.
+
+Next priority: agree and retain an academic protocol/policy, then exercise the complete export/freeze/match/report workflow on representative authorized material. Before adding category-performance statistics, document the interpretation and quality of reference labels and sampling; field F1 still requires independent field annotations. A synthetic end-to-end operator rehearsal can establish usability but cannot replace those scientific steps.
+
 ## 2026-12-25 — match frozen category references to recorded model runs
 
 Baseline inspected: main `37869e7b7bdb34c805a030aacc1cc28d5204aefc`, with successful CI and Pages deployment and no open issues or active workflow returned. The current source, README, evaluation guide and preceding results were read from GitHub. Work uses an isolated desktop source copy; the older checkout and local databases remain untouched.
