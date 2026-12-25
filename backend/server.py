@@ -4,6 +4,9 @@ import argparse, base64, copy, datetime, io, json, os, re, sqlite3, threading, u
 import urllib.error, urllib.parse, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from http.cookies import SimpleCookie,CookieError
+from auth import Accounts,AuthError,Forbidden,RateLimited,COOKIE_NAME,ABSOLUTE_SECONDS,actor_name,authorize_pilot,project_document
+import hmac
 from workspace import prepare_restore, duplicates
 from pilot import apply_pilot_action
 
@@ -39,7 +42,7 @@ def approval_errors(doc):
 
 class Store:
     def __init__(self,path):
-        self.lock=threading.RLock()
+        self.lock=threading.RLock();self.actors=threading.local()
         self.db=sqlite3.connect(str(path),check_same_thread=False)
         self.db.execute('PRAGMA journal_mode=WAL')
         self.db.executescript('''CREATE TABLE IF NOT EXISTS documents(id TEXT PRIMARY KEY,payload TEXT NOT NULL);
@@ -60,6 +63,7 @@ class Store:
         item={'id':str(uuid.uuid4()),'action':action,'documentId':doc.get('id','') if doc else '',
               'title':doc.get('title','Radni prostor') if doc else 'Radni prostor','at':now(),
               'actor':doc.get('reviewer','').strip() or 'Lokalni istraživač' if doc else 'Lokalni istraživač','detail':detail}
+        actor=actor if actor is not None else getattr(self.actors,'actor',None)
         if actor is not None:item['actor']=actor
         self.db.execute('INSERT INTO audit VALUES(?,?)',(item['id'],json.dumps(item,ensure_ascii=False)))
     def _write(self,doc):
@@ -89,12 +93,16 @@ class Store:
                 raise ConflictError('Moguci duplikat vec postoji. Osvezi spisak i potvrdi zaseban unos ako je potreban.')
             self._write(doc);self.event('document.created',doc,'Pravo obrade potvrdjeno u interfejsu.'+(' Moguci duplikat je namerno dodat.' if data.get('allowDuplicate') is True else ''))
         return doc
-    def pilot_action(self,id,data):
+    def pilot_action(self,id,data,user=None):
         with self.lock,self.db:
             old=self.get(id)
             if data.get('version')!=old['version']:raise ConflictError('Zapis je izmenjen u drugoj sesiji. Osveži pre nastavka.')
+            if user is not None:data=authorize_pilot(user,data,old)
             try:result=apply_pilot_action(old,data,now())
             except ValueError as ex:raise ValidationError(str(ex)) from ex
+            if user is not None:
+                entry=result['doc']['pilot']['reviews'].get(data.get('slot')) if data['type']=='submit' else result['doc']['pilot'].get('adjudication') if data['type']=='adjudicate' else None
+                if entry is not None:entry['userId']=user['id']
             self._write(result['doc']);self.event(result['action'],result['doc'],result['detail'],actor=result['actor'])
             return result['doc']
     def preview_restore(self,backup):
@@ -201,11 +209,13 @@ def model_request(text,config=None):
     return {'category':category,'fields':clean,'warnings':warnings}
 
 class Handler(BaseHTTPRequestHandler):
-    server_version='PharmaEvidence/0.3'
-    def json_response(self,status,data):
+    server_version='PharmaEvidence/0.4'
+    def json_response(self,status,data,headers=None):
         raw=json.dumps(data,ensure_ascii=False).encode();self.send_response(status)
         self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(raw)))
-        self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff');self.end_headers();self.wfile.write(raw)
+        self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff')
+        for name,value in (headers or {}).items():self.send_header(name,value)
+        self.end_headers();self.wfile.write(raw)
     def valid_host(self):
         return self.headers.get('Host','') in (f'127.0.0.1:{self.server.server_port}',f'localhost:{self.server.server_port}')
     def read_json(self):
@@ -221,13 +231,38 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError,UnicodeDecodeError):raise ValidationError('Neispravan JSON.')
         if not isinstance(body,dict):raise ValidationError('Očekuje se objekat.')
         return body
+    def session_token(self):
+        try:
+            cookies=SimpleCookie();cookies.load(self.headers.get('Cookie',''))
+            return cookies[COOKIE_NAME].value if COOKIE_NAME in cookies else None
+        except CookieError:return None
+    def current_session(self):
+        return self.server.accounts.session(self.session_token()) if self.server.accounts else None
+    def cookie_header(self,token=None):
+        return f"{COOKIE_NAME}={token or ''}; Path=/api; HttpOnly; SameSite=Strict; Max-Age={ABSOLUTE_SECONDS if token else 0}"
+    def authorize_request(self,path,data,session):
+        if not self.server.accounts:return None
+        if not session:raise AuthError('Prijava je potrebna ili je sesija istekla.')
+        csrf=self.headers.get('X-Pharma-CSRF','')
+        if not re.fullmatch(r'[A-Za-z0-9_-]{43}',csrf) or not hmac.compare_digest(csrf,session['csrf']):raise Forbidden('Neispravan token sesije. Osveži stranicu.')
+        user=session['user']
+        if path!='/api/auth/logout' and user['role']!='coordinator' and not re.fullmatch(r'/api/documents/[A-Za-z0-9-]+/pilot',path):raise Forbidden('Ova radnja je dostupna koordinatoru.')
+        return user
     def do_GET(self):
         if not self.valid_host():return self.json_response(403,{'error':'Nedozvoljen Host.'})
         path=urllib.parse.urlsplit(self.path).path
+        session=self.current_session()
         if path=='/api/health':
-            c=model_config();return self.json_response(200,{'service':'pharma-evidence','version':'0.3.0','modelConfigured':bool(c['url'] and c['name'])})
-        if path=='/api/documents':return self.json_response(200,self.server.store.all())
-        if path=='/api/audit':return self.json_response(200,self.server.store.audit())
+            c=model_config();return self.json_response(200,{'service':'pharma-evidence','version':'0.4.0','modelConfigured':bool(c['url'] and c['name']) if not self.server.accounts or session else False,'authRequired':bool(self.server.accounts)})
+        if path=='/api/auth/session':return self.json_response(200,{'user':session['user'] if session else None,'csrf':session['csrf'] if session else None,'expiresAt':session['expiresAt'] if session else None,'authRequired':bool(self.server.accounts)})
+        if self.server.accounts and path.startswith('/api/') and not session:return self.json_response(401,{'error':'Prijava je potrebna ili je sesija istekla.'})
+        if path=='/api/documents':
+            docs=self.server.store.all()
+            if session:docs=[project_document(doc,session['user']) for doc in docs]
+            return self.json_response(200,docs)
+        if path=='/api/audit':
+            if session and session['user']['role']!='coordinator':return self.json_response(403,{'error':'Evidencija je dostupna koordinatoru.'})
+            return self.json_response(200,self.server.store.audit())
         if path.startswith('/api/'):return self.json_response(404,{'error':'Nepoznata API putanja.'})
         file=(ROOT/'dist'/urllib.parse.unquote(path).lstrip('/')).resolve()
         if path=='/':file=ROOT/'dist'/'index.html'
@@ -241,8 +276,20 @@ class Handler(BaseHTTPRequestHandler):
     def do_PUT(self):self.mutate('PUT')
     def mutate(self,method):
         if not self.valid_host():return self.json_response(403,{'error':'Nedozvoljen Host.'})
+        store=self.server.store;store.actors.actor=None
         try:
-            data=self.read_json();path=urllib.parse.urlsplit(self.path).path;store=self.server.store
+            data=self.read_json();path=urllib.parse.urlsplit(self.path).path
+            if path=='/api/auth/login' and method=='POST':
+                if not self.server.accounts:return self.json_response(400,{'error':'Ovo je demo bez prijave. Pokreni servis sa --auth za korisničke naloge.'})
+                result=self.server.accounts.login(data.get('username'),data.get('password'))
+                return self.json_response(200,{'user':result['user'],'csrf':result['csrf'],'expiresAt':result['expiresAt']},{'Set-Cookie':self.cookie_header(result['token'])})
+            session=self.current_session();user=self.authorize_request(path,data,session)
+            if user:store.actors.actor=actor_name(user)
+            if path=='/api/auth/logout' and method=='POST':
+                if self.server.accounts:self.server.accounts.logout(self.session_token())
+                with store.lock,store.db:store.event('auth.logout')
+                return self.json_response(200,{'ok':True},{'Set-Cookie':self.cookie_header()})
+            if user and method=='PUT':data={**data,'reviewer':actor_name(user)}
             if method=='POST' and path=='/api/documents':return self.json_response(201,store.create(data))
             if method=='POST' and path=='/api/workspace/restore/preview':return self.json_response(200,store.preview_restore(data.get('backup')))
             if method=='POST' and path=='/api/workspace/restore':return self.json_response(200,store.restore(data))
@@ -276,7 +323,9 @@ class Handler(BaseHTTPRequestHandler):
             if match:
                 id,action=match.groups()
                 if method=='PUT' and not action:return self.json_response(200,store.update(id,data))
-                if method=='POST' and action=='pilot':return self.json_response(200,store.pilot_action(id,data))
+                if method=='POST' and action=='pilot':
+                    result=store.pilot_action(id,data,user=user)
+                    return self.json_response(200,project_document(result,user) if user else result)
                 if method=='POST' and action=='reopen':return self.json_response(200,store.reopen(id,data.get('version')))
                 if method=='POST' and action=='analyze':
                     doc=store.get(id)
@@ -289,26 +338,30 @@ class Handler(BaseHTTPRequestHandler):
                     else:result=model_request(doc['text']);mode='medgemma'
                     return self.json_response(200,store.apply_analysis(id,doc['version'],result,mode))
             return self.json_response(404,{'error':'Nepoznata API putanja.'})
+        except AuthError as ex:return self.json_response(401,{'error':str(ex)})
+        except Forbidden as ex:return self.json_response(403,{'error':str(ex)})
+        except RateLimited as ex:return self.json_response(429,{'error':str(ex)},{'Retry-After':'300'})
         except ConflictError as ex:return self.json_response(409,{'error':str(ex)})
         except ValidationError as ex:return self.json_response(400,{'error':str(ex)})
         except KeyError:return self.json_response(404,{'error':'Dokument nije pronađen.'})
         except Exception:return self.json_response(500,{'error':'Lokalni servis nije završio zahtev. Proveri serverski zapis.'})
+        finally:store.actors.actor=None
     def log_message(self,fmt,*args):
         # Never log source documents or model credentials.
         print('[Pharma Evidence] '+fmt%args)
 
-def create_server(port=8765,db_path=None,seed=True):
+def create_server(port=8765,db_path=None,seed=True,auth_required=False):
     path=Path(db_path) if db_path else ROOT/'data'/'pharma-evidence.sqlite3'
     path.parent.mkdir(parents=True,exist_ok=True)
     store=Store(path)
     if seed:store.seed()
-    server=ThreadingHTTPServer(('127.0.0.1',port),Handler);server.store=store
+    server=ThreadingHTTPServer(('127.0.0.1',port),Handler);server.store=store;server.accounts=Accounts(store) if auth_required else None
     return server
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--port',type=int,default=8765);parser.add_argument('--db',type=Path)
-    args=parser.parse_args();server=create_server(args.port,args.db)
-    print(f'Pharma Evidence v0.3: http://127.0.0.1:{server.server_port}',flush=True)
+    parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--port',type=int,default=8765);parser.add_argument('--db',type=Path);parser.add_argument('--auth',action='store_true',help='Require local pilot accounts and role-based API access')
+    args=parser.parse_args();server=create_server(args.port,args.db,auth_required=args.auth)
+    print(f'Pharma Evidence v0.4: http://127.0.0.1:{server.server_port}',flush=True)
     print('Research prototype. Synthetic examples are not clinical evidence. Press Ctrl+C to stop.',flush=True)
     try:server.serve_forever()
     except KeyboardInterrupt:pass

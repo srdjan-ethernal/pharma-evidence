@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createContext,runInContext} from 'node:vm';
+import {accountPilotAccess,accountSummary,loginView} from '../dist/accounts.js';
+import {pilotView} from '../dist/pilot.js';
+import {makeDocument} from '../dist/core.js';
+
+const USER={id:'account-a',username:'rater-a',display_name:'Pilot researcher',role:'reviewer-a'};
+test('account UI exposes the assigned workstation and escapes account names',()=>{
+ const d=makeDocument({title:'Fictional','text':'A sufficiently long fictional source without clinical data.'});
+ const html=pilotView([d],d.id,'A',accountPilotAccess(USER));
+ assert.match(html,/id="pilot-slot" disabled/);assert.match(html,/readonly/);assert.ok(!html.includes('data-action="pilot-export"'));
+ const coord=pilotView([d],d.id,'A',{role:'coordinator',actor:'Coordinator'});assert.ok(!coord.includes('id="pilot-vote-form"'));
+ assert.ok(accountSummary({...USER,display_name:'<script>bad</script>'}).includes('&lt;script&gt;'));
+ assert.match(loginView(),/autocomplete="current-password"/);
+});
+
+async function harness(){
+ const script=readFileSync(new URL('../docs/index.html',import.meta.url),'utf8').match(/<script type="module">([\s\S]*?)<\/script>/)[1];
+ const memory=new Map(),elements=new Map(),requests=[];let expire=false;
+ const item=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',classList:{add(){},remove(){}},querySelectorAll:()=>[],querySelector:()=>({disabled:false}),elements:{}});return elements.get(id);};
+ const privateDoc=makeDocument({title:'Private local workspace',text:'PRIVATE_SOURCE_MARKER from an isolated authentication test.'});
+ const context=createContext({document:{querySelector:item,querySelectorAll:()=>[]},window:{addEventListener(){},scrollTo(){}},
+   localStorage:{getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)},AbortSignal,TextEncoder,structuredClone,console,Intl,Date,
+   setTimeout:()=>0,clearTimeout(){},fetch:async(path,options={})=>{
+     requests.push({path,options});
+     let result,status=200;
+     if(path==='/api/auth/login')result={user:USER,csrf:'test-csrf-token',expiresAt:Date.now()/1000+28800};
+     else if(path==='/api/documents'){if(expire){status=401;result={error:'Session expired'};}else result=[privateDoc];}
+     else if(path==='/api/auth/logout')result={ok:true};
+     else throw new Error('Unexpected request: '+path);
+     return {ok:status===200,status,json:async()=>result};
+   }});
+ runInContext(script,context);await new Promise(resolve=>setImmediate(resolve));
+ runInContext('state.server=true;state.authRequired=true;clearAccount();render()',context);
+ item('#login-form').elements={username:{value:'rater-a'},password:{value:'Isolated test passphrase!'}};
+ await item('#login-form').onsubmit({preventDefault(){}});
+ return {memory,item,context,requests,expire:()=>{expire=true;}};
+}
+test('login and logout handlers keep private documents and session tokens out of browser storage',async()=>{
+ const app=await harness();
+ assert.match(app.item('#app').innerHTML,/id="pilot-vote-form"/);assert.ok(!app.item('#app').innerHTML.includes('data-view="inbox"'));
+ assert.ok(![...app.memory.values()].join('').includes('PRIVATE_SOURCE_MARKER'));assert.ok(![...app.memory.values()].join('').includes('test-csrf-token'));
+ assert.equal(app.requests.find(r=>r.path==='/api/documents').options.headers['X-Pharma-CSRF'],'test-csrf-token');
+ assert.ok(!app.requests.some(r=>r.path==='/api/audit'));
+ await runInContext("action('logout')",app.context);
+ assert.match(app.item('#app').innerHTML,/id="login-form"/);assert.equal(runInContext('state.docs.length',app.context),0);assert.equal(runInContext('state.csrf',app.context),null);
+});
+test('expired authenticated requests clear the displayed private workspace without falling back to demo storage',async()=>{
+ const app=await harness();app.expire();
+ await assert.rejects(runInContext("api('/documents')",app.context),/Session expired/);
+ assert.match(app.item('#app').innerHTML,/id="login-form"/);assert.equal(runInContext('state.user',app.context),null);assert.equal(runInContext('state.server',app.context),true);
+ assert.ok(![...app.memory.values()].join('').includes('PRIVATE_SOURCE_MARKER'));
+});

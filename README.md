@@ -1,4 +1,4 @@
-# Pharma Evidence 0.3
+# Pharma Evidence 0.4
 
 Research prototype for evidence-linked pharmacovigilance literature review. It is not clinically validated or a production pharmacovigilance system. All five bundled examples are fictional, including their descriptions of medicines and events. They are not publications, patient reports, or medical evidence.
 
@@ -59,9 +59,9 @@ The adapter asks for structured fields with verbatim quotes, removes outputs who
 
 ## Browser-only demo
 
-The `dist/` directory is also a standalone static app. Serve it over HTTP rather than opening `index.html` via `file://`. In this mode, data is saved only in this browser's localStorage, PDF extraction and live model processing are unavailable. There is no shared database, user authentication, or server-side audit trail. Do not treat browser storage as a reliable archive.
+The `dist/` directory is also a standalone static app. Serve it over HTTP rather than opening `index.html` via `file://`. In this mode, data is saved only in this browser's localStorage, PDF extraction and live model processing are unavailable. The static demo has no shared database, user authentication, or server-side audit trail. Do not treat browser storage as a reliable archive.
 
-The local server uses SQLite for documents, version snapshots and activity history. Neither mode provides verified user identities, production authorization, immutable regulatory records, electronic signatures or validated regulatory submissions. There is no MedDRA integration. CSV contains approved records only, with citations and explicit synthetic-data labels; CSV formula injection is escaped. JSON export and additive backup import are included; see the backup section below.
+The local server uses SQLite for documents, version snapshots and activity history. Browser-demo names remain self-declared. The optional local account mode described below adds account-bound roles, but does not provide institutional identity proof, internet deployment controls, immutable regulatory records, electronic signatures or validated regulatory submissions. There is no MedDRA integration. CSV contains approved records only, with citations and explicit synthetic-data labels; CSV formula injection is escaped. JSON export and additive backup import are included; see the backup section below.
 
 ## Tests
 
@@ -76,7 +76,7 @@ Tests cover source quotes, approval prerequisites, immutable source text, stale 
 
 - Confirm the academic protocol, source rights and annotated evaluation corpus.
 - Run and evaluate an actual MedGemma server on approved material.
-- Add verified multiuser identities and roles before collaborative clinical-data use.
+- Integrate institutional identity, HTTPS hosting and operational controls before collaborative clinical-data use.
 - Enforce independent annotation using authenticated accounts, and add frozen test partitions plus task-performance evaluation.
 - Add licensed terminology, monitored source ingestion and qualified downstream integrations only after validation.
 
@@ -111,3 +111,36 @@ Pilot actions do not reclassify or approve the main record. Approved records mus
 The dashboard shows started records, complete pairs, category disagreements and adjudicated records. Descriptive agreement is exact category agreement among current pairs where both chose P/S/N. Pairs containing U and incomplete pairs are reported separately and excluded from that percentage. No score is shown with a zero denominator. This is not model accuracy, sensitivity, F1 or a clinical validation result. **Izvezi pilot CSV** includes active and archived rounds, rationales, final categories and synthetic labels; spreadsheet formula escaping also applies here.
 
 JSON backup export retains the raw current pilot data inside each document, but additive backup import deliberately does not activate old pilot votes or adjudications. Keep the original JSON and pilot CSV to retain those research records. Full revision-history recovery requires a managed database backup. Tests exercise reviewer separation by name, locked submissions, version conflicts, adjudication prerequisites, preserved rounds, dashboard denominators and import behavior. They do not establish scientific independence or actual MedGemma quality.
+
+## Version 0.4: local pilot accounts and API role enforcement
+
+GitHub Pages remains a public, browser-only demonstration with synthetic examples. It cannot run the Python API or authenticate pilot accounts. Account mode is available in the local backend and is opt-in; ordinary startup keeps the previous single-user demonstration behavior. No real accounts, default passwords, session tokens or model credentials are shipped in source.
+
+Create the four role accounts on the host using interactive password entry, then enable authentication:
+
+```powershell
+python backend/manage_users.py add coordinator --name "Pilot Coordinator" --role coordinator
+python backend/manage_users.py add reviewer-a --name "Researcher A" --role reviewer-a
+python backend/manage_users.py add reviewer-b --name "Researcher B" --role reviewer-b
+python backend/manage_users.py add adjudicator --name "Researcher C" --role adjudicator
+python backend/server.py --auth
+```
+
+Passwords are requested with `getpass`, must have 15-128 characters and are not command-line arguments. `manage_users.py list`, `password USERNAME` and `disable USERNAME` manage local accounts; password changes and disabling a user revoke their existing sessions. `--db PATH` may be passed before the subcommand to select another database. Use the same database with `server.py --db PATH --auth`. On Windows, `start.ps1 -Auth` also selects account mode when the local policy permits running this script.
+
+| Role | Allowed work |
+| --- | --- |
+| Coordinator | Import and manage source documents, approve/reopen the main record, manage backup imports, export data, view audit history and open new pilot rounds. Coordinator access is privileged and includes all assessments. |
+| Reviewer A | Submit the A assessment from the assigned account; cannot submit B, adjudicate, manage documents or read coordinator audit/export endpoints. |
+| Reviewer B | Submit the B assessment from the assigned account, with the corresponding restrictions. |
+| Adjudicator | Read the pair after both submissions and record the final category and rationale; cannot submit A/B or restart rounds. |
+
+The server replaces caller-supplied reviewer names with the authenticated account label and stores the immutable account ID on each new vote and adjudication. Separate reviewer/adjudicator roles and IDs are enforced in the API. Before both current-round submissions, non-coordinator document responses omit the other assessment, previous-round assessment contents, model-extracted fields, working categories and main-review notes. This applies to read responses and the result of a pilot mutation, rather than relying on UI hiding. Source text and submission-completion flags remain visible. Once both submissions exist, the pair and prior-round assessments become visible for comparison. Coordinators are trusted administrators and may inspect all records throughout.
+
+Legacy pilot rounds without account IDs cannot receive new account-mode votes or adjudications. A coordinator must open a fresh round; previous assessments stay archived and remain unverified historical data. Additive JSON import still does not activate pilot assessments. The account database and sessions are not included in JSON exports.
+
+Sessions use random opaque tokens in an HttpOnly, SameSite=Strict cookie scoped to `/api`; only a digest of the session token is stored in SQLite. CSRF tokens are held in app memory and checked for authenticated mutations. Session data and authenticated documents are not written to localStorage by the account-mode client. Logout revokes the server session and clears the visible workspace. Server sessions expire after 30 minutes without requests or after 8 hours in total. The client also clears its workspace on its session timer or a 401 response. **Produži sesiju** renews activity without discarding an unsubmitted form; the absolute lifetime is unchanged. Login failures are limited per username and globally for the local server. Passwords use the standard-library scrypt implementation with independent salts (`N=131072, r=8, p=1`).
+
+This is still a loopback research server bound to `127.0.0.1`, using local HTTP; its cookie is not marked Secure because the service does not provide TLS. It is not a public-network hosting configuration or a production identity service. Use separate browser profiles to exercise the roles locally. Institutional identity/SSO, HTTPS, deployment hardening, backup/retention controls and independent review are needed before departmental real-data operation. Account roles do not prove that distinct people are conducting a scientifically independent study. Enabling account mode does not erase pre-existing browser-demo copies; handle those separately under the study's data policy.
+
+Implementation references: [Python hashlib.scrypt](https://docs.python.org/3/library/hashlib.html#hashlib.scrypt), [OWASP password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). These references do not constitute a compliance certification of this prototype. MedGemma integration remains unconfigured unless a separate inference server is provided.
