@@ -54,3 +54,14 @@ test('expired authenticated requests clear the displayed private workspace witho
  assert.match(app.item('#app').innerHTML,/id="login-form"/);assert.equal(runInContext('state.user',app.context),null);assert.equal(runInContext('state.server',app.context),true);
  assert.ok(![...app.memory.values()].join('').includes('PRIVATE_SOURCE_MARKER'));
 });
+test('server startup failure does not open cached browser documents',async()=>{
+ const html=readFileSync(new URL('../docs/index.html',import.meta.url),'utf8');
+ const script=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace('const STATIC_BROWSER_DEMO = true;','const STATIC_BROWSER_DEMO = false;');
+ const elements=new Map();let reads=0;
+ const item=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',classList:{add(){},remove(){}},querySelectorAll:()=>[],elements:{}});return elements.get(id);};
+ const context=createContext({document:{querySelector:item,querySelectorAll:()=>[]},window:{addEventListener(){}},
+   localStorage:{getItem(){reads++;return JSON.stringify({docs:[{text:'PRIVATE_CACHED_DOCUMENT'}],audit:[]});},setItem(){throw new Error('Unexpected write');}},
+   fetch:async()=>{throw new Error('Server offline');},AbortSignal,TextEncoder,structuredClone,console,Intl,Date,setTimeout:()=>0,clearTimeout(){}});
+ runInContext(script,context);await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(reads,0);assert.match(item('#app').innerHTML,/Servis nije dostupan/);assert.ok(!item('#app').innerHTML.includes('PRIVATE_CACHED_DOCUMENT'));
+});

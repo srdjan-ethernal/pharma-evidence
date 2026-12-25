@@ -10,8 +10,8 @@ def build():
         return re.sub(r'^export\s+','',code,flags=re.M)
     data=read('demo-data.json')
     app=inline('app.js').replace("await (await fetch('demo-data.json')).json()",'structuredClone(BUNDLED_DEMO)')
-    # A self-contained browser demo never probes an unrelated origin's API.
-    app=app.replace("try{const r=await fetch('/api/health'", "try{throw new Error('Static browser demo');const r=await fetch('/api/health'")
+    # Explicitly select browser-only mode; server boot failures must not expose cached demo data.
+    app=app.replace('const STATIC_BROWSER_DEMO = false;','const STATIC_BROWSER_DEMO = true;')
     script='const BUNDLED_DEMO = '+data+';\n'+inline('core.js')+'\nconst e=escapeHtml;\n'+inline('workspace.js')+'\n'+inline('pilot.js')+'\n'+inline('accounts.js')+'\n'+app
     html=read('index.html')
     html=re.sub(r'  <link rel="icon"[^\n]+\n','',html)
