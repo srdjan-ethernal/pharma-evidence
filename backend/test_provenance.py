@@ -5,9 +5,18 @@ from pathlib import Path
 from unittest.mock import patch
 from auth import project_document
 from provenance import ADAPTER_VERSION, PROMPT_VERSION, text_digest
-from server import Store, ConflictError, ValidationError, create_server, model_request
+from server import Store, ConflictError, ValidationError, create_server, decode_model_json, model_request
 
 SOURCE='An explicitly fictional source mentions apixaban for an isolated laboratory demonstration.'
+AMBIGUOUS_CONTENT={
+    'duplicate-category':'{"category":"N","category":"P","fields":{}}',
+    'duplicate-escaped-category':r'{"category":"N","\u0063ategory":"P","fields":{}}',
+    'duplicate-evidence':'{"category":"P","fields":{"drug":{"value":"apixaban","evidence":"NOT_IN_SOURCE","evidence":"apixaban"}}}',
+    'duplicate-field':'{"category":"P","fields":{"drug":{},"drug":{"value":"apixaban","evidence":"apixaban"}}}',
+}
+ENVELOPE_DUPLICATES=('duplicate-envelope-model','duplicate-envelope-choices','duplicate-envelope-finish')
+NON_JSON_CONSTANTS=('NaN','Infinity','-Infinity')
+STRICT_FAILURES=tuple(AMBIGUOUS_CONTENT)+ENVELOPE_DUPLICATES+tuple(scope+'-'+value for scope in ('constant-content','constant-envelope') for value in NON_JSON_CONSTANTS)
 
 class FakeInference(BaseHTTPRequestHandler):
     def do_POST(self):
@@ -15,11 +24,22 @@ class FakeInference(BaseHTTPRequestHandler):
         self.server.received.append({'request':request,'authorization':self.headers.get('Authorization')})
         result={'category':'P','fields':{'drug':{'value':'apixaban','evidence':'apixaban'},'dose':{'value':'999 mg','evidence':'NOT_IN_SOURCE'}},'analysisRun':{'runId':'FORGED_MODEL_METADATA'}}
         content='not JSON' if request['model']=='malformed-test' else json.dumps(result)
+        if request['model'] in AMBIGUOUS_CONTENT:content=AMBIGUOUS_CONTENT[request['model']]
+        if request['model'].startswith('constant-content-'):
+            content='{"category":"P","fields":{},"unused":'+request['model'][len('constant-content-'):]+ '}'
         body={'model':'mock-served-revision','choices':[{'message':{'content':content}}],'extra':'UNUSED_SERVICE_CONTENT'}
         if request['model'].startswith('finish-'):
             reason=request['model'][7:]
             body['choices'][0]['finish_reason']=None if reason=='null' else reason
-        raw=json.dumps(body).encode();self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
+        raw=json.dumps(body)
+        if request['model']=='duplicate-envelope-model':raw='{"model":"first",'+raw[1:]
+        if request['model']=='duplicate-envelope-choices':raw='{"choices":[], '+raw[1:]
+        if request['model']=='duplicate-envelope-finish':
+            body['choices'][0]['finish_reason']='stop'
+            raw=json.dumps(body).replace('"finish_reason": "stop"','"finish_reason":"length","finish_reason":"stop"')
+        if request['model'].startswith('constant-envelope-'):
+            raw='{"unused":'+request['model'][len('constant-envelope-'):]+','+raw[1:]
+        raw=raw.encode();self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
     def log_message(self,*args):pass
 
 @contextmanager
@@ -31,6 +51,25 @@ def inference():
     finally:http.shutdown();http.server_close()
 
 class ProvenanceTests(unittest.TestCase):
+    def test_duplicate_members_in_content_and_envelope_are_rejected(self):
+        with inference() as (http,config):
+            for name in tuple(AMBIGUOUS_CONTENT)+ENVELOPE_DUPLICATES:
+                with self.subTest(name=name),self.assertRaises(ValidationError):
+                    model_request(SOURCE,{**config,'name':name})
+
+    def test_non_json_numeric_literals_in_content_and_envelope_are_rejected(self):
+        with inference() as (http,config):
+            for name in STRICT_FAILURES:
+                if not name.startswith('constant-'):continue
+                with self.subTest(name=name),self.assertRaises(ValidationError):
+                    model_request(SOURCE,{**config,'name':name})
+
+    def test_strict_decoder_preserves_ordinary_json_and_string_literals(self):
+        expected={'items':[{'value':'NaN'},{'value':'Infinity'},{'value':'-Infinity'}],
+                  'text':'quoted "category" text', 'null':None,'bool':True,'number':1.25}
+        for raw in (json.dumps(expected),json.dumps(expected).encode()):
+            self.assertEqual(decode_model_json(raw),expected)
+
     def test_parseable_but_abnormal_completions_are_rejected_before_creating_a_run(self):
         with inference() as (http,config):
             for reason in ('length','content_filter','tool_calls','unknown'):
@@ -131,7 +170,7 @@ class ProvenanceTests(unittest.TestCase):
                 status,doc=request('/api/documents',{'title':'API provenance fixture','text':SOURCE});self.assertEqual(status,201)
                 with patch('server.model_config',return_value=config):status,saved=request('/api/documents/'+doc['id']+'/analyze',{'version':doc['version']})
                 self.assertEqual(status,200);self.assertEqual(saved['analysisRun']['inputDocumentVersion'],1)
-                for name in ('malformed-test','finish-length','finish-content_filter','finish-tool_calls','finish-unknown'):
+                for name in ('malformed-test','finish-length','finish-content_filter','finish-tool_calls','finish-unknown')+STRICT_FAILURES:
                     with self.subTest(name=name):
                         audit_before=api.store.db.execute('SELECT count(*) FROM audit').fetchone()[0]
                         revisions_before=api.store.db.execute('SELECT count(*) FROM revisions').fetchone()[0]

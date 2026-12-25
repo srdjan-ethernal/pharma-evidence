@@ -168,6 +168,18 @@ def model_config():
       'revision':os.getenv('PHARMA_MODEL_REVISION'), 'quantization':os.getenv('PHARMA_MODEL_QUANTIZATION'),
       'runtime':os.getenv('PHARMA_MODEL_RUNTIME')}
 
+def decode_model_json(raw):
+    """Reject ambiguous members and non-JSON numeric literals in model responses."""
+    def unique_members(pairs):
+        result={}
+        for key,value in pairs:
+            if key in result:raise ValueError('Repeated model JSON member')
+            result[key]=value
+        return result
+    def reject_constant(value):
+        raise ValueError('Non-JSON model numeric literal')
+    return json.loads(raw,object_pairs_hook=unique_members,parse_constant=reject_constant)
+
 def model_request(text,config=None):
     config=config or model_config();url=config['url'];parsed=urllib.parse.urlsplit(url)
     if not url or not config['name']:raise ValidationError('MedGemma nije podešen. Postavi PHARMA_MODEL_URL i PHARMA_MODEL_NAME.')
@@ -195,14 +207,14 @@ def model_request(text,config=None):
         with urllib.request.urlopen(req,timeout=90) as response:
             raw=response.read(2_000_001)
             if len(raw)>2_000_000:raise ValidationError('Odgovor modela je prevelik.')
-            body=json.loads(raw)
+            body=decode_model_json(raw)
     except (urllib.error.URLError,TimeoutError,OSError) as ex:raise ValidationError('Model servis nije odgovorio. Proveri adresu i dostupnost; dokument nije izmenjen.') from ex
-    except (json.JSONDecodeError,UnicodeDecodeError) as ex:raise ValidationError('Model servis nije vratio očekivani JSON.') from ex
+    except ValueError as ex:raise ValidationError('Model servis nije vratio očekivani JSON.') from ex
     try:
         content=body['choices'][0]['message']['content']
         if not isinstance(content,str):raise ValueError()
         content=re.sub(r'^```(?:json)?\s*|\s*```$','',content.strip())
-        result=json.loads(content)
+        result=decode_model_json(content)
         if not isinstance(result,dict):raise ValueError()
     except (KeyError,IndexError,TypeError,ValueError) as ex:raise ValidationError('Izlaz modela nije u dogovorenom formatu. Dokument nije izmenjen.') from ex
     # A parseable JSON object is not sufficient when the service reports an incomplete/blocked output.

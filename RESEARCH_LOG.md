@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-25 — reject ambiguous model JSON before saving analysis
+
+Baseline inspected: main `02c6c65d9bea46cf1d20f07b6ad8b2c4fef36a26`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the remote tree. Current README, research log, adapter/provenance and tests were reread. A separate source copy was byte-verified against the pinned Git tree; previous checkouts and data were preserved. No concurrent iteration was started.
+
+New verified technical findings: [RFC 8259 sections 4 and 6](https://www.rfc-editor.org/rfc/rfc8259.html) recommend unique object names, describe varying receiver behavior for duplicates, and exclude NaN/Infinity numeric literals. [Python's official JSON documentation](https://docs.python.org/3/library/json.html#standard-compliance-and-interoperability) confirms its defaults accept those literals and retain the last duplicate value; `object_pairs_hook` and `parse_constant` allow stricter handling. Inspection found both model-response decoding stages used those defaults. A duplicate category or evidence quote could therefore be silently resolved before source checks. No actual provider response or clinical/model error rate was observed.
+
+Engineering decision: adapter `0.6.2` rejects duplicate decoded names at every object depth, and the three nonstandard numeric literal tokens, in both envelope and generated content. Duplicate rejection is our explicit interoperability policy, not a claim that RFC grammar categorically bans duplicates. It covers escaped-equivalent names and unused metadata too. This is not complete schema, numeric-range or semantic validation; quoted words remain accepted. Existing finish-reason, size and citation checks remain. No prompt, inference parameters, model selection, retry, schema migration or frontend change was made; historical manifests are unchanged.
+
+Regression coverage uses fictional loopback responses: conflicting categories, escaped names, nested evidence/field duplicates, envelope model/choices/finish-reason duplicates, and each numeric literal in both layers. The real HTTP API regression checks every rejection leaves the previous document/run, revision count and audit count unchanged. Ordinary JSON, repeated names in separate objects, and quoted literal words remain compatible. Local verification passed: 47 Node tests, 69 Python tests, JavaScript syntax, generated-demo synchronization and relative Markdown links. The same full CI must pass on a separate branch before expected-SHA, non-forced main publication and Pages confirmation. These checks do not run actual MedGemma or establish clinical validity.
+
+Next priority: selected-server contract tests M01–M04 including malformed responses, completion and token/context behavior, after authorized configuration and corpus decisions. Browser B01–B14 and departmental field-reference/protocol approval remain open. Static Pages remains synthetic; local `--auth` is not public production hosting.
+
 ## 2026-12-25 — directly observed public static-demo smoke check
 
 Baseline inspected: main `731cf0c16d345c398adb3dd497c6de91c3459cc2`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the remote tree. Current README, research log and acceptance worksheet were reread. The source copy was byte-verified against the pinned tree, preserving previous checkouts/data.
