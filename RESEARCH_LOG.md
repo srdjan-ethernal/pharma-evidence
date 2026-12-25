@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-25 — task-specific extraction baseline; no runtime change
+
+Baseline inspected: main `c894638669ec1b4f73ba53a70f550013ed466ed2`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the remote tree. Current README, prior findings, pilot protocol, evaluation guide and provenance code were reread. An isolated source copy was verified against the remote tree; existing data/checkouts were preserved. No attempt was made to bypass the previously denied browser route.
+
+New primary evidence: [Zhang et al., Drug Safety, 12 December 2026, DOI 10.1007/s40264-026-01759-2](https://pubmed.ncbi.nlm.nih.gov/43179434/), author abstract and availability declarations inspected on 2026-12-25. They describe 829 ICSR narratives and 17 entity types; task-trained BERT had higher overall F1 than the two evaluated LLMs. Their FAERS expert annotations are not public and are subject to restrictions. The publisher full-text/PDF routes were inaccessible here, so detailed methodological claims from search snippets were not used. This limited reading does not establish comparative MedGemma performance or suitability for Serbian literature.
+
+Project inference/proposal: a future extraction experiment should compare the chosen generative checkpoint with a task-specific baseline on the same independently annotated, authorized local corpus, retaining source splits and per-field errors. This is an experimental design option, not an instruction to substitute a provider or a claim that BERT will win locally. Existing category references are not field/span references; the six application fields and P/S/N/U cannot be treated as the paper's entity-label task. No study annotations were obtained, no authors contacted, and no corpus was downloaded.
+
+Decision: no justified runtime, model-setting, scoring or deployment change in this iteration. The practical gate remains an agreed field-reference/annotation protocol and authorized material, together with selected-server contract tests and browser B01–B14. Do not build a scorer that labels current human-corrected fields as independent reference truth, or assume a paper's accessible abstract grants dataset access. The existing category workflow and synthetic Pages demo are preserved.
+
+Only this research log changed. Local checks cover UTF-8, Markdown links/whitespace and unchanged demo build; the existing full CI must pass on a separate branch before expected-SHA, non-forced main publication and Pages confirmation. No new local runtime tests, actual inference, field benchmark or clinical validation is claimed.
+
 ## 2026-12-25 — reject explicitly abnormal model completions
 
 Baseline inspected: main `5c33d78b290e131dc48b094b5c6d8e698af1587c`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the remote tree. README, prior findings, adapter, provenance and relevant tests were reread from the pinned commit; a fresh source copy was verified against its Git tree. Existing data/checkouts were preserved. The denied browser route was not retried.
