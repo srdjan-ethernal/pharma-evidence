@@ -1,0 +1,59 @@
+# Authenticated HTTP rehearsal and browser acceptance worksheet
+
+## Automated local HTTP check
+
+From the repository root:
+
+```text
+python backend/auth_rehearsal.py
+```
+
+Optionally save the sanitized summary to a **new** file in an existing private directory:
+
+```text
+python backend/auth_rehearsal.py --output data/auth-summary-001.json
+```
+
+The command creates its own temporary SQLite database, seeds only the five bundled fictional examples, binds a new authenticated server to `127.0.0.1` on an ephemeral port and creates four temporary accounts. Each account has an independently generated password held only in the process. HTTP clients use separate cookie jars and bypass HTTP proxies for these loopback requests. There is no configurable remote target, working-database argument or model request. The temporary server/store are closed and the temporary directory is removed when the check finishes. No passwords, CSRF values, cookies, source bodies or account IDs are included in the summary. Do not use this tool to create persistent user accounts; its accounts disappear after execution.
+
+The script checks real login/session handling, HttpOnly/SameSite/path cookie attributes, role restrictions, missing-CSRF rejection, caller-supplied actor replacement, locked/stale submissions, withholding of peer/working fields, A/B pairing, adjudication, coordinator round restart and logout revocation including replay of the previous cookie. It also verifies that pilot decisions do not approve or reclassify the main record and that the prior round is archived but hidden again from a reviewer during a new incomplete round. These are bounded acceptance checks, not a penetration test, proof of all possible authorization properties or a security certification.
+
+Successful output lists passed check names and explicitly records `authenticatedHttpTested: true`, `browserTested: false`, `realModelUsed: false`, `clinicalValidation: false`, `persistentAccountsCreated: false` and `credentialsExported: false`. Failure returns a nonzero status; no success summary is saved. An existing output file is never overwritten. A storage failure while writing a new summary can leave an incomplete file, which must not be treated as a completed result.
+
+## Manual browser session — not yet executed by this worksheet
+
+Use a separate fresh **synthetic-only** database, with four accounts administered locally. This is a manual operator procedure, not evidence that the browser cases below already passed. Pick a new directory name for each attempt:
+
+```text
+python -c "from pathlib import Path; Path('data/browser-uat-001').mkdir(parents=True, exist_ok=False)"
+python backend/manage_users.py --db data/browser-uat-001/uat.sqlite3 add coordinator --name "UAT Coordinator" --role coordinator
+python backend/manage_users.py --db data/browser-uat-001/uat.sqlite3 add reviewer-a --name "UAT Reviewer A" --role reviewer-a
+python backend/manage_users.py --db data/browser-uat-001/uat.sqlite3 add reviewer-b --name "UAT Reviewer B" --role reviewer-b
+python backend/manage_users.py --db data/browser-uat-001/uat.sqlite3 add adjudicator --name "UAT Adjudicator" --role adjudicator
+python backend/server.py --db data/browser-uat-001/uat.sqlite3 --port 8766 --auth
+```
+
+Choose passwords through the hidden interactive prompts; none are supplied here. Account labels do not establish institutional identity. Run the following cases using separate browser profiles for each role. Sharing one normal browser profile shares cookies across tabs and does not provide independent role sessions. Open `http://127.0.0.1:8766`; GitHub Pages cannot perform this authenticated workflow. Use only the bundled synthetic examples and keep model processing unconfigured.
+
+Record application commit, browser/version, local setup, operator, date, actual result and evidence for each case. Keep evidence private and exclude passwords, cookie values and tokens. The initial status of every row below is **NOT RUN**.
+
+| Case | Action | Expected behavior | Status |
+| --- | --- | --- | --- |
+| B01 | Open the account-mode app without login; then log in for each role | Login view first; account label and role match the chosen account | NOT RUN |
+| B02 | Inspect navigation as A, B and adjudicator | Pilot work only; coordinator reports, audit and document management are absent | NOT RUN |
+| B03 | Submit A on one synthetic record; inspect the same record as B/adjudicator | No A rationale/category before both submissions; source stays readable | NOT RUN |
+| B04 | Submit B and compare the pair | Both submitted categories/rationales become visible; submitted votes remain locked | NOT RUN |
+| B05 | Adjudicate as the third account | Final category/reason shown; main record is not automatically approved or reclassified | NOT RUN |
+| B06 | Open a new round as coordinator and revisit as B | Previous round preserved for coordinator; peer/history contents withheld during the new incomplete round | NOT RUN |
+| B07 | Enter an unsubmitted rationale, then change document or navigate away | Confirmation precedes loss of unsaved text; cancel retains the form | NOT RUN |
+| B08 | Use session refresh with an unsubmitted form | Session activity renewed without discarding that form; absolute lifetime unchanged | NOT RUN |
+| B09 | Log out, use browser Back/refresh, then access a private API | Login view/private API denial; no restoration of the authenticated workspace from browser demo cache | NOT RUN |
+| B10 | Inspect browser storage for the isolated account-mode session | No authenticated source records, passwords or session tokens written by the app into localStorage | NOT RUN |
+| B11 | Simulate API unavailability during startup and refresh | Service-unavailable state; prior browser-demo records do not open as an authenticated fallback | NOT RUN |
+| B12 | Visit the report as coordinator, select a cohort and export its aggregate CSV | Counts/selection match; CSV excludes document text and reviewer names; export is logged | NOT RUN |
+
+Browser Back/forward restoration, refresh, multi-profile behavior and storage inspection must be observed in the actual chosen browser; HTTP success alone cannot establish them. Earlier unit tests are supporting evidence, not a substitute for this worksheet. A failed or unobserved row remains open; never mark the full browser workflow accepted based only on the automated script.
+
+## Scope and source
+
+The authorization-check rationale follows [OWASP's Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), especially per-request checks and integration testing. This prototype still lacks institutional SSO, public-network TLS deployment and clinical validation. Local HTTP cookies intentionally lack `Secure`; do not expose this loopback research server as a public service. The automated checks create no actual model outputs and evaluate no MedGemma capability.

@@ -1,5 +1,7 @@
 # Pharma Evidence 0.6
 
+For an isolated real-login/role/session HTTP rehearsal, run `python backend/auth_rehearsal.py`. [AUTH_UAT.md](AUTH_UAT.md) explains the temporary setup, sanitized summary and separate browser acceptance cases, all initially marked NOT RUN.
+
 To rehearse the complete evaluation command-line workflow with fictional data and a local mock only, run `python backend/rehearsal.py --output data/rehearsal-001`. See [REHEARSAL.md](REHEARSAL.md) for expected counts, artifact descriptions and the explicit limits of this component-and-CLI check.
 
 Offline evaluation preparation is now available through [the corpus-manifest tool](EVALUATION.md). It checks explicit partitions and account-bound current category references before any model-performance scoring. The app version and browser demonstration remain 0.6; no real model evaluation is bundled.

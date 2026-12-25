@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-25 — temporary authenticated HTTP rehearsal and browser worksheet
+
+Baseline inspected: main `b8484640c583fb354262c0027fa651ea3695d596`, successful CI/Pages, no open issues or active workflow returned and no AGENTS.md in the remote tree. README, source and prior rehearsal results were reread from an isolated pinned cloud copy. The unavailable desktop and existing databases/checkouts are not used.
+
+Primary source consulted on 2026-12-25: [OWASP Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html). It distinguishes successful authentication from permission to perform each operation and recommends per-request enforcement with unit/integration checks. Engineering response: exercise actual local login/cookies/CSRF/role gates and session revocation through separate HTTP cookie jars, rather than treating the previous simulated-identity component rehearsal as authentication evidence.
+
+Added `backend/auth_rehearsal.py`: create an isolated temporary authenticated loopback server, four temporary accounts with random in-memory passwords, and synthetic source records. Checks cover login/cookie attributes, anonymous/role/CSRF denials, server-bound actor identities, stale/locked votes, peer-content projections, pairing/adjudication, preserved new rounds and logout followed by replay of the revoked cookie. The output includes only check names/scope flags; no credentials, source content or persistent account/database exports. No model endpoint is contacted. Two tests exercise the real command plus summary preservation.
+
+Added [AUTH_UAT.md](AUTH_UAT.md) with reproducible setup and twelve manual browser cases. Every browser case is explicitly NOT RUN; HTTP checks cannot validate browser storage, unsaved-form confirmation, Back/forward handling or actual visual behavior. This is not a security certification or clinical study, and it does not establish institutional identity. Existing production limitations remain.
+
+Next priority: execute the browser worksheet in a controlled synthetic-only local session and record actual browser evidence, resolving any failures before calling that workflow accepted. Departmental protocol, authorized corpus, public-network deployment controls and actual MedGemma task validation remain separate prerequisites.
+
 ## 2026-12-25 — repeatable synthetic component-and-CLI rehearsal
 
 Baseline inspected: main `027431286953b653898e9d61283a540b2613eb6b`, with successful CI/Pages and no open issues or active workflow returned. Current README, source, evaluation guide and prior research results were reread from a pinned remote source copy; no project AGENTS.md was present. The unavailable desktop is not used; the isolated cloud source copy does not touch existing checkouts or user databases.
