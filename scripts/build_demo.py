@@ -12,7 +12,7 @@ def build():
     app=inline('app.js').replace("await (await fetch('demo-data.json')).json()",'structuredClone(BUNDLED_DEMO)')
     # Explicitly select browser-only mode; server boot failures must not expose cached demo data.
     app=app.replace('const STATIC_BROWSER_DEMO = false;','const STATIC_BROWSER_DEMO = true;')
-    script='const BUNDLED_DEMO = '+data+';\n'+inline('core.js')+'\nconst e=escapeHtml;\n'+inline('workspace.js')+'\n'+inline('pilot.js')+'\n'+inline('pilot-report.js')+'\n'+inline('accounts.js')+'\n'+app
+    script='const BUNDLED_DEMO = '+data+';\n'+inline('core.js')+'\nconst e=escapeHtml;\n'+inline('workspace.js')+'\n'+inline('pilot.js')+'\n'+inline('pilot-report.js')+'\n'+inline('accounts.js')+'\n'+inline('provenance.js')+'\n'+app
     html=read('index.html')
     html=re.sub(r'  <link rel="icon"[^\n]+\n','',html)
     html=html.replace('  <link rel="stylesheet" href="styles.css">','  <style>'+read('styles.css')+'\n'+read('refinements.css')+'</style>')

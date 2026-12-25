@@ -6,7 +6,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from http.cookies import SimpleCookie,CookieError
 from auth import Accounts,AuthError,Forbidden,RateLimited,COOKIE_NAME,ABSOLUTE_SECONDS,actor_name,authorize_pilot,project_document
-import hmac
+import hmac, time
+from provenance import deployment_labels,analysis_manifest
 from workspace import prepare_restore, duplicates
 from pilot import apply_pilot_action
 
@@ -152,13 +153,20 @@ class Store:
             if doc['status']=='approved':raise ValidationError('Odobren zapis prvo ponovo otvori.')
             doc['fields']=validate_fields(doc['text'],result.get('fields',{}));doc['category']=result.get('category','U')
             doc['analysisSource']=mode;doc['analysisWarnings']=result.get('warnings',[])
+            doc.pop('analysisRun',None)
+            if mode=='medgemma' and isinstance(result.get('analysisRun'),dict):
+                run=copy.deepcopy(result['analysisRun']);run['inputDocumentVersion']=version
+                run['prediction']={'category':doc['category'],'fields':copy.deepcopy(doc['fields']),'warnings':copy.deepcopy(doc['analysisWarnings'])}
+                doc['analysisRun']=run
             doc['reviewConfirmed']=False;doc['status']='review';doc['version']+=1;doc['updatedAt']=now()
             self._write(doc);self.event('document.demo' if mode=='synthetic-reference' else 'document.analyzed',doc,'Verzija '+str(doc['version']))
             return doc
 
 def model_config():
     url=os.getenv('PHARMA_MODEL_URL','').strip();name=os.getenv('PHARMA_MODEL_NAME','').strip()
-    return {'url':url,'name':name,'token':os.getenv('PHARMA_MODEL_TOKEN','')}
+    return {'url':url,'name':name,'token':os.getenv('PHARMA_MODEL_TOKEN',''),
+      'revision':os.getenv('PHARMA_MODEL_REVISION'), 'quantization':os.getenv('PHARMA_MODEL_QUANTIZATION'),
+      'runtime':os.getenv('PHARMA_MODEL_RUNTIME')}
 
 def model_request(text,config=None):
     config=config or model_config();url=config['url'];parsed=urllib.parse.urlsplit(url)
@@ -176,6 +184,10 @@ def model_request(text,config=None):
       'Use empty strings for absent information. Every nonempty value needs an exact continuous quote copied from the document.')
     payload={'model':config['name'],'messages':[{'role':'system','content':system},{'role':'user','content':'SOURCE DOCUMENT:\n'+text}],
              'temperature':0,'max_tokens':2400}
+    try:labels=deployment_labels(config)
+    except ValueError as ex:raise ValidationError(str(ex)) from ex
+    parameters={key:payload[key] for key in ('temperature','max_tokens')}
+    started=now();clock_started=time.monotonic()
     headers={'Content-Type':'application/json'}
     if config.get('token'):headers['Authorization']='Bearer '+config['token']
     req=urllib.request.Request(url,json.dumps(payload).encode(),headers,method='POST')
@@ -206,10 +218,11 @@ def model_request(text,config=None):
     category=result.get('category','U')
     if category not in ('P','S','N','U'):category='U';warnings.append('Neispravna kategorija')
     if warnings:category='U'
-    return {'category':category,'fields':clean,'warnings':warnings}
+    manifest=analysis_manifest(text,system,parameters,labels,body,started,now(),round((time.monotonic()-clock_started)*1000))
+    return {'category':category,'fields':clean,'warnings':warnings,'analysisRun':manifest}
 
 class Handler(BaseHTTPRequestHandler):
-    server_version='PharmaEvidence/0.5'
+    server_version='PharmaEvidence/0.6'
     def json_response(self,status,data,headers=None):
         raw=json.dumps(data,ensure_ascii=False).encode();self.send_response(status)
         self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(raw)))
@@ -253,7 +266,7 @@ class Handler(BaseHTTPRequestHandler):
         path=urllib.parse.urlsplit(self.path).path
         session=self.current_session()
         if path=='/api/health':
-            c=model_config();return self.json_response(200,{'service':'pharma-evidence','version':'0.5.0','modelConfigured':bool(c['url'] and c['name']) if not self.server.accounts or session else False,'authRequired':bool(self.server.accounts)})
+            c=model_config();return self.json_response(200,{'service':'pharma-evidence','version':'0.6.0','modelConfigured':bool(c['url'] and c['name']) if not self.server.accounts or session else False,'authRequired':bool(self.server.accounts)})
         if path=='/api/auth/session':return self.json_response(200,{'user':session['user'] if session else None,'csrf':session['csrf'] if session else None,'expiresAt':session['expiresAt'] if session else None,'authRequired':bool(self.server.accounts)})
         if self.server.accounts and path.startswith('/api/') and not session:return self.json_response(401,{'error':'Prijava je potrebna ili je sesija istekla.'})
         if path=='/api/documents':
@@ -361,7 +374,7 @@ def create_server(port=8765,db_path=None,seed=True,auth_required=False):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--port',type=int,default=8765);parser.add_argument('--db',type=Path);parser.add_argument('--auth',action='store_true',help='Require local pilot accounts and role-based API access')
     args=parser.parse_args();server=create_server(args.port,args.db,auth_required=args.auth)
-    print(f'Pharma Evidence v0.5: http://127.0.0.1:{server.server_port}',flush=True)
+    print(f'Pharma Evidence v0.6: http://127.0.0.1:{server.server_port}',flush=True)
     print('Research prototype. Synthetic examples are not clinical evidence. Press Ctrl+C to stop.',flush=True)
     try:server.serve_forever()
     except KeyboardInterrupt:pass

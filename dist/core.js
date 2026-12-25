@@ -1,4 +1,4 @@
-export const VERSION = '0.5.0';
+export const VERSION = '0.6.0';
 export const FIELD_DEFS = [
   ['drug','Lek / supstanca'],['event','Opis događaja'],['dose','Doza i jedinica'],
   ['onset','Vremenski sled'],['outcome','Ishod'],['context','Dodatni kontekst']

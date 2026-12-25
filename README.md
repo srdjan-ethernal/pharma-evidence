@@ -1,4 +1,4 @@
-# Pharma Evidence 0.4
+# Pharma Evidence 0.6
 
 Research prototype for evidence-linked pharmacovigilance literature review. It is not clinically validated or a production pharmacovigilance system. All five bundled examples are fictional, including their descriptions of medicines and events. They are not publications, patient reports, or medical evidence.
 
@@ -77,7 +77,7 @@ Tests cover source quotes, approval prerequisites, immutable source text, stale 
 - Confirm the academic protocol, source rights and annotated evaluation corpus.
 - Run and evaluate an actual MedGemma server on approved material.
 - Integrate institutional identity, HTTPS hosting and operational controls before collaborative clinical-data use.
-- Enforce independent annotation using authenticated accounts, and add frozen test partitions plus task-performance evaluation.
+- Verify annotation roles against institutional identity, and add frozen test partitions plus task-performance evaluation.
 - Add licensed terminology, monitored source ingestion and qualified downstream integrations only after validation.
 
 The 12-week pilot plan shown in the UI is a proposal. Partnership with the faculty and model performance have not been established.
@@ -158,3 +158,21 @@ Agreement is the number of matching P/S/N pairs divided by all complete P/S/N pa
 **Izvezi zbirni CSV** exports timestamp, cohort, count definitions, stage totals, agreement numerator/denominator and all 16 matrix cells. It contains no source text, document titles/IDs, reviewer names or rationales. Counts can still be sensitive for small cohorts: this is not a guaranteed anonymous release. In backend mode export first reloads authorized workspace data; if reload fails the download is cancelled. The export request is recorded in local audit history. Browser demo data is taken from the current in-memory workspace.
 
 Account mode remains local-only (`python backend/server.py --auth`). GitHub Pages is a static demo, and MedGemma remains unconfigured until a separate model service is supplied.
+
+## Version 0.6: model-run provenance
+
+Successful local model requests now save an `analysisRun` alongside the document: a run UUID, UTC timestamps, elapsed duration, adapter/prompt versions, SHA-256 of the exact source text and system prompt, character count, requested model label, optional model label reported by the service and the parameters actually sent. The existing request settings remain `temperature=0` and `max_tokens=2400`; they are application settings, not a claim to reproduce vendor benchmarks. The operator can optionally declare deployment labels before starting the backend:
+
+```powershell
+$env:PHARMA_MODEL_REVISION = 'your-pinned-checkpoint-revision'
+$env:PHARMA_MODEL_QUANTIZATION = 'your-deployed-precision'
+$env:PHARMA_MODEL_RUNTIME = 'your-inference-runtime-and-version'
+```
+
+These labels are optional, bounded strings; missing values remain unknown. Do not put credentials, private hostnames or personal data in them. The application does not inspect the loaded weights, verify these labels or confirm that the server honored the requested parameters. The configured endpoint URL, query string, HTTP authorization headers and token are excluded from the run manifest. Source digests are identifiers, not anonymization or permission to share records.
+
+Each run also retains the **initial result after structural citation filtering**, before manual corrections: category, fields and warnings. It does not retain the raw service response or additional service text. **Poreklo modelskog izlaza i pocetna predikcija** in expert review displays this snapshot separately from editable working fields. Ordinary client saves cannot replace the run metadata. New successful analyses replace the current run; previous successful snapshots remain in local SQLite revisions. Failed or stale analyses leave the saved document unchanged. Synthetic reference annotations never create a model run and clear any obsolete current model-run field. Earlier analyses are explicitly marked as lacking recorded configuration; metadata is not fabricated retroactively.
+
+In account mode the coordinator may read this information; reviewer/adjudicator API projections exclude it before and after paired submissions. The existing workspace JSON export includes current run snapshots, so it may contain sensitive extracted text. Additive backup import deliberately strips supplied run metadata and predictions instead of treating them as trusted local model output. Full historical recovery still requires a managed SQLite backup.
+
+This is a reproducibility aid, not a guarantee of deterministic inference, verified model identity, immutable records or clinical validity. No real MedGemma server is configured or evaluated by the tests. See [the research log](RESEARCH_LOG.md) for the source-backed motivation and next priority.
