@@ -91,6 +91,23 @@ Compare categories, each of the six field values and their literal evidence sepa
 
 For a different checkpoint, runtime, quantization, template, hardware or server default, retain a new deployment version and reassess comparability before pooling results. Do not toggle runtime flags or change sampling automatically from documentation: support, performance costs and actual behavior must be checked on the chosen installation. No such configuration changes are implemented here.
 
-## Local prototype scope
+## Separate public static-demo browser observation — 2026-12-25
+
+Observed public URL: `https://srdjan-ethernal.github.io/pharma-evidence/`; repository baseline `731cf0c16d345c398adb3dd497c6de91c3459cc2`, with its successful Pages deployment. Cloud Chrome was used; the browser version was not captured. The page displayed application version 0.6.0, five explicitly fictional records, browser-only storage and an unconnected MedGemma model. These are live page observations, not a cryptographic attestation of asset bytes or a full browser compatibility test.
+
+| Static-demo case | Observed result | Scope outcome |
+| --- | --- | --- |
+| D01 — initial page | Five source rows explicitly marked synthetic; model-unconnected and research-use notices visible | OBSERVED AS EXPECTED |
+| D02 — report before assessments | Five selected records, zero complete pairs, zero adjudications, all sixteen matrix cells zero; no fabricated agreement percentage | OBSERVED AS EXPECTED |
+| D03 — empty cohort | Selecting “Bez demo oznake” produced zero selected records and an empty queue; no agreement score; returning to all records restored five | OBSERVED AS EXPECTED |
+| D04 — unsubmitted draft navigation | Typed fictional text in the rationale without submitting; navigating to report opened a confirmation; Cancel returned to the same form with text retained. A second navigation confirmed disposal of only that temporary draft and returned to the report | OBSERVED AS EXPECTED |
+
+No votes, adjudications, imported records, downloads, exports, logins, model requests or user-account changes were performed. No existing stored records were reset. The report was left showing all five synthetic records. No screenshot artifact, screen-reader output, browser storage inspection, reload persistence, keyboard-only audit, visual/responsive audit or end-to-end CSV verification is claimed.
+
+**This does not pass B01–B14 or M01–M04.** D04 supports only the static manual-name demonstration of unsaved-form cancellation; authenticated roles, cookies, expiry and backend behavior were not exercised. The previously denied local browser route was not accessed or bypassed.
+
+The [W3C explanation of WCAG 2.2 status messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html), consulted on 2026-12-25, distinguishes status feedback from context-changing dialogs. The browser accessibility observations above do not establish screen-reader behavior or WCAG conformance. Actual assistive-technology testing remains a separate usability activity; no accessibility defect or compliance result is inferred here.
+
+## Prototype limitations
 
 The authorization-check rationale follows [OWASP's Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), especially per-request checks and integration testing. This prototype still lacks institutional SSO, public-network TLS deployment and clinical validation. Local HTTP cookies intentionally lack `Secure`; do not expose this loopback research server as a public service. The automated checks create no actual model outputs and evaluate no MedGemma capability.

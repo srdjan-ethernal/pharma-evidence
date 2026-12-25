@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-25 — directly observed public static-demo smoke check
+
+Baseline inspected: main `731cf0c16d345c398adb3dd497c6de91c3459cc2`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the remote tree. Current README, research log and acceptance worksheet were reread. The source copy was byte-verified against the pinned tree, preserving previous checkouts/data.
+
+New evidence: public Pages interactions were observed in cloud Chrome, separately from the previously denied loopback route. Five synthetic records and model-unconnected notices rendered; the report showed zero assessed pairs without an agreement score; the no-demo cohort showed zero records; cancelling unsaved-rationale navigation retained fictional draft text. The temporary draft was then discarded without submission, and the report restored to all five records. No stored records were reset and no CSV export, backend request, login or model inference was tested. Details and limits are retained as D01–D04 in [AUTH_UAT.md](AUTH_UAT.md), without passing authenticated B01–B14 or service M01–M04.
+
+New primary guidance consulted on 2026-12-25: [W3C WCAG 2.2 Understanding Status Messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html). It distinguishes status feedback from context-changing dialogs. This informs test scope only; accessibility-tree observations are not a screen-reader or conformance audit.
+
+Decision: no demonstrated runtime defect in these bounded interactions, so no code change. Only the worksheet and this log changed. Local checks cover UTF-8, whitespace, Markdown targets and unchanged demo build. Existing full CI must pass on a separate branch before expected-SHA, non-forced main update and Pages confirmation. No clinical/model-performance result is inferred from UI success.
+
+Next priority remains actual local-account B01–B14 and selected-server M01–M04 after authorized setup, plus departmental protocol/reference decisions. A public static demonstration cannot supply those acceptance results. Repeat this smoke check after relevant UI changes; broaden it only for specific unresolved concerns or agreed usability requirements.
+
 ## 2026-12-25 — selected-server repeatability acceptance plan
 
 Baseline inspected: main `aaea0cb20595c7626fc2ad059c17fe5a674b2594`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the remote tree. Current README, prior results, pilot/browser protocol and provenance code were reread. An isolated copy was verified against the remote tree, preserving previous checkouts/data. The denied browser route was not retried.
