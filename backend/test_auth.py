@@ -86,6 +86,10 @@ class AuthAPItests(unittest.TestCase):
         self.assertEqual(self.request(a,'/api/documents/'+doc['id']+'/pilot','POST',self.vote(doc,'A'),csrf=False)[0],403)
         for path,data in [('/api/documents',{}),('/api/workspace/restore',{}),('/api/audit/export',{'action':'export.json'}),('/api/documents/'+doc['id']+'/reopen',{}),('/api/documents/'+doc['id']+'/analyze',{})]:self.assertEqual(self.request(a,path,'POST',data)[0],403)
         self.assertEqual(self.request(a,'/api/audit')[0],403)
+        self.assertEqual(self.request(a,'/api/audit/export','POST',{'action':'export.pilot.summary.csv'})[0],403)
+        self.assertEqual(self.request(coord,'/api/audit/export','POST',{'action':'export.pilot.summary.csv'})[0],200)
+        events=self.request(coord,'/api/audit')[1]
+        self.assertTrue(any(e['action']=='export.pilot.summary.csv' and '@coord' in e['actor'] for e in events))
         self.assertEqual(self.request(coord,'/api/documents','POST',{},extra={'Origin':'https://untrusted.example'})[0],400)
     def test_roles_bind_actor_and_peer_content_is_absent_before_both_submissions(self):
         coord,doc=self.document();a=self.client('rater-a');b=self.client('rater-b');judge=self.client('judge')

@@ -209,7 +209,7 @@ def model_request(text,config=None):
     return {'category':category,'fields':clean,'warnings':warnings}
 
 class Handler(BaseHTTPRequestHandler):
-    server_version='PharmaEvidence/0.4'
+    server_version='PharmaEvidence/0.5'
     def json_response(self,status,data,headers=None):
         raw=json.dumps(data,ensure_ascii=False).encode();self.send_response(status)
         self.send_header('Content-Type','application/json; charset=utf-8');self.send_header('Content-Length',str(len(raw)))
@@ -253,7 +253,7 @@ class Handler(BaseHTTPRequestHandler):
         path=urllib.parse.urlsplit(self.path).path
         session=self.current_session()
         if path=='/api/health':
-            c=model_config();return self.json_response(200,{'service':'pharma-evidence','version':'0.4.0','modelConfigured':bool(c['url'] and c['name']) if not self.server.accounts or session else False,'authRequired':bool(self.server.accounts)})
+            c=model_config();return self.json_response(200,{'service':'pharma-evidence','version':'0.5.0','modelConfigured':bool(c['url'] and c['name']) if not self.server.accounts or session else False,'authRequired':bool(self.server.accounts)})
         if path=='/api/auth/session':return self.json_response(200,{'user':session['user'] if session else None,'csrf':session['csrf'] if session else None,'expiresAt':session['expiresAt'] if session else None,'authRequired':bool(self.server.accounts)})
         if self.server.accounts and path.startswith('/api/') and not session:return self.json_response(401,{'error':'Prijava je potrebna ili je sesija istekla.'})
         if path=='/api/documents':
@@ -295,7 +295,7 @@ class Handler(BaseHTTPRequestHandler):
             if method=='POST' and path=='/api/workspace/restore':return self.json_response(200,store.restore(data))
             if method=='POST' and path=='/api/demo/seed':return self.json_response(200,{'added':store.seed()})
             if method=='POST' and path=='/api/audit/export':
-                if data.get('action') not in ('export.csv','export.json','export.pilot.csv'):raise ValidationError('Neispravna radnja.')
+                if data.get('action') not in ('export.csv','export.json','export.pilot.csv','export.pilot.summary.csv'):raise ValidationError('Neispravna radnja.')
                 with store.lock,store.db:store.event(data['action'])
                 return self.json_response(200,{'ok':True})
             if method=='POST' and path=='/api/extract/pdf':
@@ -361,7 +361,7 @@ def create_server(port=8765,db_path=None,seed=True,auth_required=False):
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__);parser.add_argument('--port',type=int,default=8765);parser.add_argument('--db',type=Path);parser.add_argument('--auth',action='store_true',help='Require local pilot accounts and role-based API access')
     args=parser.parse_args();server=create_server(args.port,args.db,auth_required=args.auth)
-    print(f'Pharma Evidence v0.4: http://127.0.0.1:{server.server_port}',flush=True)
+    print(f'Pharma Evidence v0.5: http://127.0.0.1:{server.server_port}',flush=True)
     print('Research prototype. Synthetic examples are not clinical evidence. Press Ctrl+C to stop.',flush=True)
     try:server.serve_forever()
     except KeyboardInterrupt:pass
