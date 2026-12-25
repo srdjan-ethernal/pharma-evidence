@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-26 — controlled rejection of model JSON parser-depth failures
+
+Baseline inspected: main `d5ccdf854088bb948203c2631f1d5625ad629506`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous results, model decoder and contract tests were reread. A fresh source copy was byte-verified against the pinned Git tree, preserving previous work/data.
+
+Primary sources checked on 2026-12-26: [Python exception documentation](https://docs.python.org/3/library/exceptions.html#RecursionError) identifies RecursionError as a RuntimeError, not ValueError; [RFC 8259 section 9](https://www.rfc-editor.org/rfc/rfc8259.html#section-9) permits implementation nesting limits. The new evidence is a reproduced application failure, separate from the earlier duplicate-member policy: a fictional 10,000-level array in either response layer escaped the adapter's validation handling despite remaining below its byte cap. The new test errored on both baseline paths. An earlier 2,000-level probe was accepted locally; no portable depth threshold is inferred from the configured Python recursion limit.
+
+Bounded fix: adapter `0.6.3` converts RecursionError at the shared model JSON decoder into ValueError, using existing safe validation responses in both layers. It does not raise interpreter limits, implement a custom parser, impose a new fixed depth threshold, change the prompt or inference settings, retry requests or add dependencies. Historical manifests retain their versions. This is error handling, not complete CPU/memory isolation or a claim about observed MedGemma output quality.
+
+One new loopback-mock regression exercises both response layers. The existing real-HTTP API test also checks both failures preserve the saved document/run, revision count and audit count. Fixtures contain only invented material; no model server or patient data was used. Targeted and full local suites plus demo synchronization are checked before separate-branch CI, an expected-SHA non-forced main update and Pages confirmation. Actual browser/service acceptance remains unperformed.
+
+Next priority remains authorized selected-server M01–M04 and account-browser B01–B14, plus departmental retrieval, source-fidelity and reference-label decisions. Retain malformed-output evidence privately when actual service tests become available; do not infer model integration or clinical validation from mock robustness checks.
+
 ## 2026-12-25 — PDF extraction fidelity before independent annotation
 
 Baseline inspected: main `f495cf4be2d4ebff04989cc15582c8426c465d6f`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, research history, pilot/evaluation requirements, PDF handler and import flow were reread. A fresh source copy was byte-verified against the pinned Git tree, preserving previous data/work.

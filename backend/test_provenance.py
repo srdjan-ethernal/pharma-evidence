@@ -16,7 +16,9 @@ AMBIGUOUS_CONTENT={
 }
 ENVELOPE_DUPLICATES=('duplicate-envelope-model','duplicate-envelope-choices','duplicate-envelope-finish')
 NON_JSON_CONSTANTS=('NaN','Infinity','-Infinity')
-STRICT_FAILURES=tuple(AMBIGUOUS_CONTENT)+ENVELOPE_DUPLICATES+tuple(scope+'-'+value for scope in ('constant-content','constant-envelope') for value in NON_JSON_CONSTANTS)
+DEEP_RESPONSES=('deep-content','deep-envelope')
+NESTED_FIXTURE='['*10000+'0'+']'*10000
+STRICT_FAILURES=tuple(AMBIGUOUS_CONTENT)+ENVELOPE_DUPLICATES+tuple(scope+'-'+value for scope in ('constant-content','constant-envelope') for value in NON_JSON_CONSTANTS)+DEEP_RESPONSES
 
 class FakeInference(BaseHTTPRequestHandler):
     def do_POST(self):
@@ -25,6 +27,7 @@ class FakeInference(BaseHTTPRequestHandler):
         result={'category':'P','fields':{'drug':{'value':'apixaban','evidence':'apixaban'},'dose':{'value':'999 mg','evidence':'NOT_IN_SOURCE'}},'analysisRun':{'runId':'FORGED_MODEL_METADATA'}}
         content='not JSON' if request['model']=='malformed-test' else json.dumps(result)
         if request['model'] in AMBIGUOUS_CONTENT:content=AMBIGUOUS_CONTENT[request['model']]
+        if request['model']=='deep-content':content='{"category":"P","fields":{},"unused":'+NESTED_FIXTURE+'}'
         if request['model'].startswith('constant-content-'):
             content='{"category":"P","fields":{},"unused":'+request['model'][len('constant-content-'):]+ '}'
         body={'model':'mock-served-revision','choices':[{'message':{'content':content}}],'extra':'UNUSED_SERVICE_CONTENT'}
@@ -33,6 +36,7 @@ class FakeInference(BaseHTTPRequestHandler):
             body['choices'][0]['finish_reason']=None if reason=='null' else reason
         raw=json.dumps(body)
         if request['model']=='duplicate-envelope-model':raw='{"model":"first",'+raw[1:]
+        if request['model']=='deep-envelope':raw='{"unused":'+NESTED_FIXTURE+','+raw[1:]
         if request['model']=='duplicate-envelope-choices':raw='{"choices":[], '+raw[1:]
         if request['model']=='duplicate-envelope-finish':
             body['choices'][0]['finish_reason']='stop'
@@ -51,6 +55,12 @@ def inference():
     finally:http.shutdown();http.server_close()
 
 class ProvenanceTests(unittest.TestCase):
+    def test_excessive_response_nesting_returns_validation_errors_in_both_layers(self):
+        with inference() as (http,config):
+            for name in DEEP_RESPONSES:
+                with self.subTest(name=name),self.assertRaises(ValidationError):
+                    model_request(SOURCE,{**config,'name':name})
+
     def test_duplicate_members_in_content_and_envelope_are_rejected(self):
         with inference() as (http,config):
             for name in tuple(AMBIGUOUS_CONTENT)+ENVELOPE_DUPLICATES:

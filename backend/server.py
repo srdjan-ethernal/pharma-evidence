@@ -178,7 +178,8 @@ def decode_model_json(raw):
         return result
     def reject_constant(value):
         raise ValueError('Non-JSON model numeric literal')
-    return json.loads(raw,object_pairs_hook=unique_members,parse_constant=reject_constant)
+    try:return json.loads(raw,object_pairs_hook=unique_members,parse_constant=reject_constant)
+    except RecursionError as ex:raise ValueError('Model JSON exceeds parser nesting capacity') from ex
 
 def model_request(text,config=None):
     config=config or model_config();url=config['url'];parsed=urllib.parse.urlsplit(url)
