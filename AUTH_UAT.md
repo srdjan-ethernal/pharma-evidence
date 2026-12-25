@@ -72,6 +72,25 @@ Starting from `bb5190a34dd54d21db42a4459ce841ebe22c20c8`, source review identifi
 
 Five additional Node VM cases delay response delivery, body decoding, a 401 until after a new login, text-file completion and PDF-byte completion. They use synthetic fixtures and a simulated DOM/fetch; they are supporting regression evidence, not browser acceptance. **B01–B14 remain NOT RUN.** Requests already sent can still finish on the server; the generation check discards client results rather than cancelling network traffic, revoking a cookie or reversing saved work. It does not establish cross-tab account synchronization, Back/forward-cache safety or secure memory erasure. Server role, CSRF, expiry and version checks remain authoritative.
 
-## Scope and source
+## Proposed selected-model service checks — NOT RUN
+
+These are separate **service** cases, not evidence that browser B01–B14 passed. Do not execute them against an arbitrary endpoint. First agree the authorized deployment, checkpoint/revision, quantization, runtime version, hardware, tokenizer/chat template, generation defaults/overrides, context/output limits and permitted data flow. Use approved fictional inputs for operational checks; scientific evaluation later needs its own authorized references. No model service has been configured or tested by this worksheet.
+
+New technical rationale checked on 2026-12-25: [vLLM reproducibility documentation](https://docs.vllm.ai/en/latest/usage/reproducibility/) distinguishes offline and online controls and limits its reproducibility conditions to the same hardware/version. This applies to that runtime, not all possible serving engines. Client `temperature=0`, identical source/prompt digests and operator-supplied runtime labels do not establish deterministic execution.
+
+Before running these cases, specify the number of repeats, workloads, restart procedure, acceptable variability and error handling in the private protocol. There is no universal repeat count or pass threshold supplied here. Record a private deployment/configuration reference, date, request/run IDs, source/prompt digests, finish reasons when supplied, errors, elapsed time and retained output evidence. Preserve unsuccessful attempts and all repetitions; do not select a favorable run. Keep endpoint credentials, private hostnames and raw clinical material out of the public repository and run labels. Current app manifests do not capture every server setting; retain the additional deployment record separately.
+
+| Case | Proposed action | Evidence to assess | Status |
+| --- | --- | --- | --- |
+| M01 | Repeat the same fictional input and exact request settings sequentially on the same deployment | Response validity, category/field/evidence differences, failures and finish reasons across all repeats | NOT RUN |
+| M02 | Repeat that input while other approved fictional requests run concurrently; retain the workload description | Whether batching/load changes outputs or failure/latency behavior relative to M01 | NOT RUN |
+| M03 | Restart the same service with the retained checkpoint/configuration on the same hardware, then repeat M01 | Restart procedure, effective settings and observed differences; no automatic equivalence assumed | NOT RUN |
+| M04 | Exercise approved near-limit and over-limit inputs and output-budget exhaustion | Clear errors or explicitly accounted results; no silent source truncation; previous saved analysis preserved on rejected output | NOT RUN |
+
+Compare categories, each of the six field values and their literal evidence separately; whole-JSON byte equality can change merely because of key order/formatting. Distinguish structured content changes from formatting, but keep the original private output evidence. Response agreement is a repeatability observation, **not accuracy or clinical validity**. `stop` is not proof of completeness; missing finish reasons remain unknown. Mock tests support adapter behavior only and cannot establish M01–M04 for a real engine.
+
+For a different checkpoint, runtime, quantization, template, hardware or server default, retain a new deployment version and reassess comparability before pooling results. Do not toggle runtime flags or change sampling automatically from documentation: support, performance costs and actual behavior must be checked on the chosen installation. No such configuration changes are implemented here.
+
+## Local prototype scope
 
 The authorization-check rationale follows [OWASP's Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), especially per-request checks and integration testing. This prototype still lacks institutional SSO, public-network TLS deployment and clinical validation. Local HTTP cookies intentionally lack `Secure`; do not expose this loopback research server as a public service. The automated checks create no actual model outputs and evaluate no MedGemma capability.

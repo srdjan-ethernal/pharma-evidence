@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-25 — selected-server repeatability acceptance plan
+
+Baseline inspected: main `aaea0cb20595c7626fc2ad059c17fe5a674b2594`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the remote tree. Current README, prior results, pilot/browser protocol and provenance code were reread. An isolated copy was verified against the remote tree, preserving previous checkouts/data. The denied browser route was not retried.
+
+New primary source checked on 2026-12-25: [vLLM reproducibility guidance](https://docs.vllm.ai/en/latest/usage/reproducibility/) says reproducibility is not guaranteed by default, distinguishes online/offline controls and conditions it on hardware/runtime version. No performance or clinical claim follows; this source does not establish the behavior of the user's eventual serving engine.
+
+The existing provenance already states that input/prompt digests do not prove deterministic execution. The useful next step is concrete acceptance work rather than another client parameter: added proposed M01–M04 service cases in [AUTH_UAT.md](AUTH_UAT.md) for sequential repetition, concurrent load, restart and request/output limits. All remain NOT RUN, separately from browser B01–B14. Repeat counts and tolerances require prior agreement; category, field and evidence differences are retained with failures and deployment details, without calling agreement accuracy. No model endpoint, sampling setting, runtime flag, retry or benchmark scorer was added.
+
+Only two documentation files changed. Local checks cover UTF-8, whitespace, relative links and unchanged demo build; existing full CI must pass on a separate branch before an expected-SHA, non-forced main update and Pages confirmation. Actual model inference, browser acceptance and scientific evaluation were not executed.
+
+Next priority: agree and retain a private deployment/protocol record, then execute M01–M04 on an authorized configured service and B01–B14 in an authorized browser environment. Keep corpus/reference decisions separate; do not pool changed deployments or infer field accuracy from repeated outputs. Additional code should follow demonstrated failures or agreed requirements.
+
 ## 2026-12-25 — task-specific extraction baseline; no runtime change
 
 Baseline inspected: main `c894638669ec1b4f73ba53a70f550013ed466ed2`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the remote tree. Current README, prior findings, pilot protocol, evaluation guide and provenance code were reread. An isolated source copy was verified against the remote tree; existing data/checkouts were preserved. No attempt was made to bypass the previously denied browser route.
