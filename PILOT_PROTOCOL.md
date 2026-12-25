@@ -45,6 +45,8 @@ Tim treba da doda sopstvene dozvoljene primere pre prihvatanja pravila. Sinteti�
 
 ## 5. Korpus i poreklo izvora
 
+Za trag od bibliografske pretrage do odabranog korpusa koristiti predlog [SEARCH_RECORD.md](SEARCH_RECORD.md): puni upit i prevod platforme, vreme, filteri, obuhvat izvoza, pravilo uzorkovanja i veza sa lokalnim dokumentima/razlozima isključenja. To je nepopunjen ručni obrazac za privatnu kopiju; strategija nije odobrena niti je sprovedena pretraga pilot-korpusa. Provera pojedinačnih odabranih radova ne potvrđuje potpunost pretrage.
+
 Za evidenciju pojedinačnih pokušaja bibliografske/statusne provere pogledati [SOURCE_CHECKS.md](SOURCE_CHECKS.md) i prazan CSV predložak. To je zaseban ručni radni list, ne novi aplikacioni mehanizam niti zamena za registar prava obrade.
 
 Koordinator vodi **privatni** registar van javnog repozitorijuma. Za svaki dokument beleži: lokalni ID, bibliografski identifikator/DOI kada postoji, datum pristupa, dozvolu za obradu, izvor i tip dostupnog teksta (sažetak/puni tekst), jezik, verziju/izdanje, način izdvajanja teksta, poznate ispravke ili povlačenje publikacije i ručno dodeljenu grupu povezanih publikacija/slučajeva. Ako nešto nije provereno, upisati „neprovereno”, bez zaključka da promena ne postoji. Preuzimanje, licencu i bibliografski identitet ne potvrđuje samo postojanje DOI-a.

@@ -1,5 +1,7 @@
 # Pharma Evidence 0.6
 
+[SEARCH_RECORD.md](SEARCH_RECORD.md) is a proposed blank, private-copy worksheet for recording exact literature queries, platform translations, retrieval/export counts and corpus-selection decisions. It is separate from per-publication checks; no pilot corpus search or search-completeness validation has been performed.
+
 [SOURCE_CHECKS.md](SOURCE_CHECKS.md) supplies a proposed manual source-status procedure, a blank CSV register and explicitly fictional examples. It records provider-specific checks without interpreting an absent update as proof of reliability. It is not an automatic retraction check or an application import format.
 
 [PILOT_PROTOCOL.md](PILOT_PROTOCOL.md) is a Serbian-language draft for departmental discussion: proposed category rules, synthetic calibration examples, independent annotation/adjudication, unresolved-record handling and decisions required before non-synthetic data collection. It is not an approved faculty protocol or a regulatory reporting specification.

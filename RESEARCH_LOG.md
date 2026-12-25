@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-25 — record retrieval and selection before corpus freezing
+
+Baseline inspected: main `b070a1f2c42375a795d9a10ccf360b541492307a`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous results, pilot/source procedures and evaluation requirements were reread. An isolated source copy was byte-verified against the pinned Git tree, preserving prior work and data.
+
+New primary findings checked on 2026-12-25: [NLM training](https://www.nlm.nih.gov/oet/ed/pubmed/mesh/mod02/01-100.html) describes exported query history including automatic mappings and execution context. The [PubMed User Guide](https://pubmed.ncbi.nlm.nih.gov/help/), updated 2026-09-30, describes session-dependent settings/history expiry and standard 10,000-record display/export limits. These details make a URL or result count insufficient for the project's proposed retrieval record. PRISMA-S publisher/PMC full-text routes were unavailable here; their search snippets were not used as substantive evidence or a compliance basis.
+
+Project finding: source-status checks and the corpus CLI operate on already selected records, without documenting how the search yielded that selection. Added SEARCH_RECORD.md, a blank Serbian private-copy worksheet for exact entered/translated queries, filters/date fields, times, export completeness, sampling decisions, exclusions and local-ID links. README/protocol link to it. This is a manual proposed procedure, not a validated search strategy, application gate, search service or new scoring method. No corpus search, patient query, paper download or model inference was performed; no regulatory-search or systematic-review completeness is claimed. Runtime and adapter versions remain unchanged.
+
+Local verification is limited to UTF-8, whitespace, relative Markdown targets and unchanged demo synchronization; existing full CI must pass on a separate branch before expected-SHA, non-forced main update and Pages confirmation. No new runtime tests or model/browser acceptance results are claimed.
+
+Next priority: departmental agreement on search scope, sampling and field-reference rules, with a privately retained first retrieval record before freezing a real corpus. Selected-server M01–M04 and account-browser B01–B14 remain NOT RUN; they require their authorized environments. Do not add retrieval automation or performance claims until those requirements and source rights are agreed.
+
 ## 2026-12-25 — reject ambiguous model JSON before saving analysis
 
 Baseline inspected: main `02c6c65d9bea46cf1d20f07b6ad8b2c4fef36a26`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the remote tree. Current README, research log, adapter/provenance and tests were reread. A separate source copy was byte-verified against the pinned Git tree; previous checkouts and data were preserved. No concurrent iteration was started.
