@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-25 — match frozen category references to recorded model runs
+
+Baseline inspected: main `37869e7b7bdb34c805a030aacc1cc28d5204aefc`, with successful CI and Pages deployment and no open issues or active workflow returned. The current source, README, evaluation guide and preceding results were read from GitHub. Work uses an isolated desktop source copy; the older checkout and local databases remain untouched.
+
+The [official MedGemma model card](https://developers.google.com/health-ai-developer-foundations/medgemma/model-card), rechecked on 2026-12-25, continues to distinguish deployment/quantization and validation limitations. No new vendor performance claim is inferred. The engineering gap is now concrete: the corpus snapshot and model-run snapshots exist separately, so accidental comparisons with working human-corrected categories or mixed model configurations were possible in an external analysis.
+
+Added `backend/prediction_matching.py`: verify the retained reference snapshot, match each frozen ID to the initial citation-filtered prediction, check source/configuration metadata, and report coverage and exclusion codes. Missing configuration labels do not qualify. U outputs remain visible abstentions. Mixed matched configurations and reused run IDs stop the report. Extra prediction IDs are listed separately. There is no model execution, clinical score, source-text export or modification of annotations.
+
+Eight new tests cover original versus working categories, U coverage, missing inputs/runs, source/reference changes, incomplete configuration, invalid evidence/parameters, mixed configurations, reused IDs, extra records and exclusive output creation. Fixtures remain fictional; full existing checks run before publication. The current matcher supports the adapter's existing sampling contract and declared configuration labels, not verified weights or experimental blinding. Outputs remain sensitive and unsigned. See [EVALUATION.md](EVALUATION.md) for commands and limits.
+
+Next priority: predefine relevant-category mapping, U/missing-output handling and coverage requirements with the pilot team before implementing category-performance metrics. Independent field-level reference annotations are still needed before field F1. Actual MedGemma inference and faculty protocol approval remain unestablished.
+
 ## 2026-12-25 — category corpus snapshot and partition checks
 
 Baseline inspected: main `d29a72fc63c03ca96ada0d6bc6616235f461a55f` (v0.6), with successful CI and Pages deployment and no open issues/PRs returned. The desktop environment was unavailable; a fresh cloud source copy was retrieved from the pinned GitHub commit. No in-progress repository workflow was returned. No existing user checkout or database was modified.
