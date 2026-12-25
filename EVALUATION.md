@@ -1,5 +1,7 @@
 # Offline evaluation corpus manifest
 
+Before preparing a corpus, review the unapproved [pilot annotation protocol draft](PILOT_PROTOCOL.md). It distinguishes document-level P/S/N/U screening from ICSR decisions and requires accounting for unresolved records before selecting a freeze-eligible subset. It supplies proposed human procedures, not new CLI enforcement or institutional approval.
+
 This tool snapshots a **category-reference corpus**, before model scoring is introduced. It does not train or call a model, calculate sensitivity/F1, establish clinical validity, or modify the application database. The public demo remains synthetic. Use an authorized original workspace JSON export from a local account-mode pilot with completed A/B assessments and adjudication. An additively re-imported backup has no active pilot references and cannot qualify.
 
 ## Freeze an explicitly assigned cohort

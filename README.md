@@ -1,5 +1,7 @@
 # Pharma Evidence 0.6
 
+[PILOT_PROTOCOL.md](PILOT_PROTOCOL.md) is a Serbian-language draft for departmental discussion: proposed category rules, synthetic calibration examples, independent annotation/adjudication, unresolved-record handling and decisions required before non-synthetic data collection. It is not an approved faculty protocol or a regulatory reporting specification.
+
 For an isolated real-login/role/session HTTP rehearsal, run `python backend/auth_rehearsal.py`. [AUTH_UAT.md](AUTH_UAT.md) explains the temporary setup, sanitized summary and separate browser acceptance cases, all initially marked NOT RUN.
 
 To rehearse the complete evaluation command-line workflow with fictional data and a local mock only, run `python backend/rehearsal.py --output data/rehearsal-001`. See [REHEARSAL.md](REHEARSAL.md) for expected counts, artifact descriptions and the explicit limits of this component-and-CLI check.

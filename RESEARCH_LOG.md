@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-25 — draft annotation protocol for departmental review
+
+Baseline inspected: main `01a507184a18683718a10e7eb0cb840313a27667`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the remote tree. Current README, research log, browser worksheet, evaluation guide and category/pilot code were read from the pinned remote version. An isolated source copy was verified against the current Git tree; existing workspaces/data were preserved. The blocked browser route was not retried.
+
+New primary findings checked on 2026-12-25: [EMA's current GVP page](https://www.ema.europa.eu/en/human-regulatory-overview/post-authorisation/pharmacovigilance-post-authorisation/good-pharmacovigilance-practices-gvp) calls for considering newer ICH guidance during GVP updates. The [official final ICH E2D(R1)](https://ich.org/wp-content/uploads/2026/10/ICH_E2DR1_Step4_FinalGuideline_2025_0819.pdf), adopted 15 September 2025, sections 2.2/4.2, provides context for separating literature screening, case requirements and duplicate/follow-up information. This does not determine Serbian obligations or faculty participation. No new model capability is asserted.
+
+Project gap: prior work called for agreed reference rules but had no reviewable protocol document. Added [PILOT_PROTOCOL.md](PILOT_PROTOCOL.md), a clearly unapproved Serbian draft. All category rules, calibration examples, sampling choices and workflow gates are proposals requiring departmental review. It defines a document-level unit, separates P from regulatory validity, handles inaccessible text and U, proposes blinded A/B work and adjudication, and explicitly keeps unresolved adjudications outside freeze eligibility with a disclosed selection ledger. It maps manual source/protocol records to current tool limitations rather than claiming new schema fields or automated regulatory checks.
+
+Only documentation changed; no runtime behavior, model integration, database or test fixtures were changed. Local checks cover relative Markdown targets, UTF-8, whitespace and unchanged generated demo. Existing full CI is required on a separate branch before an expected-SHA, non-forced main update; exact Actions/Pages outcomes are reported at completion. No clinical data, private protocol approvals or personal signatures are published.
+
+Next priority: department review of scope/category examples and unresolved-record handling, plus actual browser evidence B01–B14 before accepting the local workflow. Until those external decisions/evidence exist, keep real-data and model-performance claims pending; further code changes should address a demonstrated gap rather than manufacture acceptance evidence.
+
 ## 2026-12-25 — reject late results from a cleared client session
 
 Baseline inspected: main `bb5190a34dd54d21db42a4459ce841ebe22c20c8`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the remote tree. Current README, prior findings, source and browser worksheet were retrieved from that SHA; an isolated source copy was byte-verified against the remote Git tree. Existing workspaces and databases were preserved. The previously denied browser route was not retried or bypassed.

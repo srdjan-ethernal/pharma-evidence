@@ -1,0 +1,86 @@
+# Predlog protokola anotacije — Pharma Evidence
+
+Status: **NACRT ZA RAZMATRANJE, NIJE ODOBREN**. Verzija nacrta 0.1; datum 25.12.2026. Namenjen razgovoru sa departmanom za farmakologiju Medicinskog fakulteta u Novom Sadu. Ne predstavlja dogovor, učešće ili podršku fakulteta. Nema priloženih stvarnih publikacija ili podataka pacijenata.
+
+## 1. Odluka koju pilot treba da podrži
+
+Predlog: prvo proveriti da li dva stručna ocenjivača mogu dosledno koristiti kategorije literature i dokumentovati razloge, uz nezavisno usaglašavanje trećeg ocenjivača. Zatim proceniti praktičnost toka rada. Ovo nije ispitivanje terapije, regulatorna prijava niti dokaz tačnosti MedGemma modela.
+
+Predložena jedinica anotacije je **jedan sačuvani dokument sa tačno određenim dostupnim tekstom**, a ne jedan pacijent ili jedan ICSR. Jedan dokument može opisivati više pacijenata. Broj dokumenata sa kategorijom P ne prikazivati kao broj slučajeva. Model nije povezan ni korišćen za izradu ovog nacrta.
+
+## 2. Provereni izvori i granice njihove primene
+
+- [ICH E2D(R1), konačna verzija](https://ich.org/wp-content/uploads/2026/10/ICH_E2DR1_Step4_FinalGuideline_2025_0819.pdf), usvojena 15.09.2025: odeljci 2.2 i 4.2 razlikuju kriterijume ICSR-a i procenu literature; samo pominjanje leka i događaja ne utvrđuje sumnju na povezanost. Odeljak 4.2 razmatra i duplikate/dopunske publikacije.
+- [EMA, aktuelna GVP stranica](https://www.ema.europa.eu/en/human-regulatory-overview/post-authorisation/pharmacovigilance-post-authorisation/good-pharmacovigilance-practices-gvp), proverena 25.12.2026: navodi planirana usklađivanja GVP-a i upućuje na ICH-E2D(R1) i njegovu EU strategiju primene u prelaznom periodu.
+
+To su međunarodni/EU izvori za stručni kontekst. Ovaj nacrt ne utvrđuje važeće obaveze fakulteta ili nosioca dozvole u Srbiji. Pravila u nastavku su **predlog istraživačkog tima**, nisu ICH/EMA kategorije niti prevod smernice. Posebne situacije iz E2D(R1) zahtevaju zasebnu stručnu procenu; aplikacija ne implementira sve kriterijume i izuzetke regulatornog prijavljivanja. Ako se tokom istraživanja pojavi stvarna bezbednosna informacija, postupiti po unapred usvojenom institucionalnom postupku van ove platforme.
+
+## 3. Predložene kategorije i redosled odlučivanja
+
+Ocenjivati samo dostupni, sačuvani tekst. Pre početka tim mora usvojiti obuhvat lekova, događaja, jezika i tipova publikacija. Nakon provere obuhvata, slediti redosled u tabeli. **U nije sinonim za negativan nalaz.**
+
+| Redosled | Kategorija u aplikaciji | Predlog operativnog pravila |
+| --- | --- | --- |
+| 1 | U — Potrebna procena | Obuhvat ili dostupni tekst ne dozvoljava odluku; izdvajanje teksta je neispravno, jezik nije pouzdano razumljiv ili je ključni kontekst nedostupan. Zabeležiti konkretnu prepreku. |
+| 2 | P — Pojedinačni slučaj | U obuhvatu postoji opis najmanje jednog pojedinačnog pacijenta sa izloženošću leku i događajem relevantnim za stručni bezbednosni pregled; autorova sumnja ili nejasan odnos moraju biti opisani u razlogu. Sama lista lekova/događaja bez opisa pacijenta ne zadovoljava ovo pravilo. |
+| 3 | S — Bezbednosna informacija | Relevantna bezbednosna informacija bez dovoljno osnova za P: npr. agregatni rezultati, pregled ili negativan nalaz o povezanosti. Ako autor izričito odbacuje povezanost, ne označiti P samo zbog zajedničkog pominjanja leka i događaja. |
+| 4 | N — Nije relevantno | Dostupni tekst pouzdano pokazuje da dokument nema relevantan sadržaj u unapred dogovorenom obuhvatu. Navesti razlog isključenja. |
+
+Ako dokument ima i pojedinačni opis i agregatne nalaze, predlog je P uz opis mešovitog sadržaja u razlogu. Ako se ocenjivač dvoumi između P i S zbog nedostupnih podataka, predlog je U sa razlogom, a ne nagađanje. Pravila za trudnoću, greške u primeni, predoziranje i druge posebne situacije moraju biti posebno dogovorena; do tada takve nejasne zapise označiti U i eskalirati stručnjaku. Konačna referentna P/S/N oznaka nije potvrda uzročnosti, validnosti ICSR-a, ozbiljnosti događaja ili regulatorne prijavljivosti.
+
+## 4. Sintetički primeri za kalibraciju
+
+Svi primeri ispod su izmišljeni i predstavljaju predložene odluke, ne medicinske tvrdnje.
+
+| Situacija u dostupnom tekstu | Predlog | Razlog |
+| --- | --- | --- |
+| Opisan je jedan pacijent, izloženost izmišljenom leku i događaj; autor navodi sumnju na odnos | P | Pojedinačni narativ za pregled; ICSR odluka ostaje zasebna. |
+| Studija prikazuje zbirne učestalosti događaja, bez pojedinačnih narativa | S | Agregatna bezbednosna informacija; ne stvarati pacijente iz zbirnih brojeva. |
+| Naslov deluje relevantno, ali sažetak ne sadrži podatke potrebne za razlikovanje P/S | U | Nedostupan puni tekst; naslov ne zamenjuje dokaz. |
+| Autor obrazlaže odsustvo povezanosti leka i događaja | S, ako je u obuhvatu | Relevantan negativan nalaz; ne pretvarati ga u sumnju. |
+| Dokument je o laboratorijskoj tehnici bez sadržaja u dogovorenom obuhvatu | N | Jasno obrazloženo isključenje. |
+| Isti pacijent opisan u drugoj publikaciji sa novim detaljima | Proceniti kategoriju, ručno povezati grupu | Novi dokument nije automatski novi pacijent; ne brisati ga bez traga. |
+
+Tim treba da doda sopstvene dozvoljene primere pre prihvatanja pravila. Sintetički primeri ne dokazuju reprezentativnost korpusa.
+
+## 5. Korpus i poreklo izvora
+
+Koordinator vodi **privatni** registar van javnog repozitorijuma. Za svaki dokument beleži: lokalni ID, bibliografski identifikator/DOI kada postoji, datum pristupa, dozvolu za obradu, izvor i tip dostupnog teksta (sažetak/puni tekst), jezik, verziju/izdanje, način izdvajanja teksta, poznate ispravke ili povlačenje publikacije i ručno dodeljenu grupu povezanih publikacija/slučajeva. Ako nešto nije provereno, upisati „neprovereno”, bez zaključka da promena ne postoji. Preuzimanje, licencu i bibliografski identitet ne potvrđuje samo postojanje DOI-a.
+
+Registar je predloženi ručni postupak; aplikacija nema sva ova posebna polja ni automatsku proveru povlačenja. Ne unositi nepotrebne identifikatore pacijenata. Objavljen članak nije automatska dozvola za redistribuciju. Sadržaj stvarnog korpusa, razlozi procena i dokaz pristupa ostaju u odobrenom privatnom skladištu.
+
+Predlog odvajanja: kalibracioni skup ostaje development; validation služi dogovorenim proverama; test se ne koristi za menjanje pravila/prompta. Povezane publikacije i opisi istog slučaja idu u istu particiju, po ručnoj stručnoj proveri. Postojeći CLI otkriva neke veze preko DOI-a/teksta, ali ne sve. Broj zapisa i način uzorkovanja ostaju otvorene odluke — nema tvrdnje da je mali probni skup dovoljan za naučne zaključke.
+
+## 6. Nezavisna procena i usaglašavanje
+
+1. Koordinator pripremi izvore i zatvori verziju pravila; A/B ne vide rezultate modela. Svaka uloga koristi svoj nalog i odgovarajući odvojeni browser profil. Koordinator ima pristup svim podacima i ne smatra se slepim ocenjivačem.
+2. A i B samostalno pročitaju isti sačuvani tekst i predaju kategoriju, razlog i potvrdu. U razlogu navedu kratki relevantni odlomak ili lokaciju u tekstu, razlog odluke i ograničenje. Ne zamenjivati izvornu formulaciju pretpostavljenim odnosom lek–događaj.
+3. Dok obe procene nisu predate, ne razmenjivati odluke. Aplikacija nakon obe predaje prikazuje par; organizaciona nezavisnost nije dokaziva samo različitim nalozima.
+4. Treći ocenjivač pregleda izvor i oba razloga, pa dokumentuje konačnu P/S/N odluku čak i kada se A/B slažu. Navede da li je razlika posledica obuhvata, nedostupnog teksta, pravila ili stručnog tumačenja.
+5. Ako opravdana P/S/N odluka nije moguća, **ne izmišljati konačnu oznaku**. Ostaviti adjudikaciju nedovršenu i upisati problem u privatni registar. Aplikacija ne podržava konačno U; takav zapis ne može u zamrznuti referentni korpus. Prikazati broj i razloge nerešenih zapisa pre izdvajanja evaluacionog podskupa.
+6. Novi puni tekst, promena pravila ili ispravka izvora zahtevaju dokumentovanu novu verziju protokola/korpusa i po potrebi novi krug procena. Stari krug ne prepravljati radi lepšeg slaganja. Koristiti kontrolisani postupak za novo izdanje izvora; aplikacija ne uređuje automatski objavljene verzije publikacija.
+
+Pravilo minimalne dužine razloga u aplikaciji je tehnička kontrola; ono ne dokazuje kvalitet obrazloženja. Kvalitet proverava imenovani stručnjak na dogovorenom uzorku. Glavno odobravanje dokumenta i pilot adjudikacija su odvojene radnje.
+
+## 7. Izveštaj i pragovi
+
+Prvo prikazati tok svih odabranih zapisa: pribavljeni, tehnički neuspešni, procenjeni A/B, U, neusaglašeni, adjudicirani i izdvojeni u zamrznuti podskup. Za svako isključenje sačuvati razlog. Zasebno prikazati sažetke i pune tekstove, jezike i sintetičke zapise.
+
+Postojeći izveštaj daje opisno slaganje A/B i matricu, a offline alati kontrolisano zamrzavanje, uparivanje i opisne brojeve. To nije tačnost modela. Dogovorene particije, mapiranje kategorija i minimalnu pokrivenost upisati u politiku **pre pregleda modelskih rezultata**; nema preporučenog univerzalnog procenta u ovom nacrtu. Vreme rada, poteškoće i kvalitet citata mogu se ručno beležiti kao pokazatelji praktičnosti, uz unapred definisano merenje. Field-level F1 i regulatorna procena nisu implementirani.
+
+## 8. Odluke pre prvog nesintetičkog unosa
+
+Svaka stavka je trenutno **OTVORENA**, bez imenovanih članova ili pretpostavljenog odobrenja.
+
+| Odluka | Potreban zapis u privatnoj odobrenoj kopiji |
+| --- | --- |
+| Odgovornost i obuhvat | Rukovodilac, A/B, adjudikator, koordinator; lekovi, period, jezici, tipovi dokumenata, posebne situacije. |
+| Etička, pravna i bezbednosna procena | Odluka nadležnih službi o potrebnim odobrenjima, izvorima, pravima, minimizaciji, pristupu, čuvanju/brisanjima i postupanju sa stvarnim bezbednosnim informacijama. |
+| Protokol i kalibracija | Prihvaćena verzija pravila, korpus kalibracije, izmene posle kalibracije, pravila nerešenih zapisa i ko ih proverava. |
+| Korpus i analiza | Uzorkovanje i obrazložen broj zapisa, ručne grupe, particije, plan izveštaja, pokrivenost i pravila izmene plana. |
+| Operativno prihvatanje | Evidencija B01–B14 iz [AUTH_UAT.md](AUTH_UAT.md), pristupi, izolacija, rezervna kopija/probno vraćanje i odgovorna osoba za incidente. |
+| Eventualna model faza | Izabrana konfiguracija/deployment, dozvoljen prenos teksta, zadržavanje podataka i poseban plan validacije; ništa od ovoga nije potvrđeno ovim nacrtom. |
+
+Predloženi redosled: usvojiti obuhvat → sintetička obuka/browser provera → odobriti privatni korpus i protokol → nezavisna anotacija → izveštaj o nerešenim zapisima i adjudikacija → zamrzavanje po [EVALUATION.md](EVALUATION.md) → eventualna zasebno odobrena model faza.
+
+GitHub Pages ostaje javni sintetički demo. Lokalni `--auth` servis nije javno produkciono hostovanje. Odobrena kopija protokola, imena, potpisi i stvarni rezultati čuvaju se privatno, odvojeno od ovog javnog nacrta.
