@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-25 — reject late results from a cleared client session
+
+Baseline inspected: main `bb5190a34dd54d21db42a4459ce841ebe22c20c8`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the remote tree. Current README, prior findings, source and browser worksheet were retrieved from that SHA; an isolated source copy was byte-verified against the remote Git tree. Existing workspaces and databases were preserved. The previously denied browser route was not retried or bypassed.
+
+New primary sources checked on 2026-12-25: [WHATWG Fetch Standard, fetch/abort algorithms](https://fetch.spec.whatwg.org/#fetch-method) and [W3C File API editor's draft, Blob text/arrayBuffer](https://w3c.github.io/FileAPI/#dom-blob-text). Fetch distinguishes response-promise completion from body processing; rejecting an already fulfilled promise is ineffective. File reads are asynchronous promises. These are web-platform mechanics, not evidence of pharmacovigilance suitability or a new MedGemma capability.
+
+Source finding and engineering inference: `api()` could return a response after `clearAccount()` and allow its caller to refill cleared state; an old 401 could clear a later login. TXT/PDF local reads similarly had no session-bound completion check. Added a memory-only generation counter advanced by cleanup, checked after API JSON decoding and before status handling, plus guards around local import reads. No new dependencies, persistence or server authorization behavior were introduced. Already-sent requests may still commit; this change discards obsolete client results and does not claim cancellation, transactional rollback or complete cross-tab protection.
+
+Five focused Node VM regressions delay response/body/old-401 delivery and TXT/PDF reads, using the shipped HTML, simulated DOM/fetch and fictional fixtures. Existing Node/Python suites, JS syntax and generated HTML synchronization are run before branch publication; exact counts and deployment results are retained in Actions and the completion report. No private data, accounts, model requests or browser evidence were produced. All actual-browser worksheet cases remain NOT RUN; [AUTH_UAT.md](AUTH_UAT.md) adds B14 and scope limits.
+
+Next priority: actual browser evidence for B01–B14, including multi-profile sessions and Back/forward behavior. Before departmental data collection, agree the annotation protocol and authorized corpus; browser regression success would still not establish model accuracy or clinical validity.
+
 ## 2026-12-25 — blocked browser attempt and external-dialog session cleanup
 
 Baseline inspected: main `ab6d9035facbdecba1ecc6afdd2a87714c741849`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the remote tree. README, source, acceptance worksheet and prior results were read from a fresh pinned cloud copy. Existing checkouts/databases were untouched.

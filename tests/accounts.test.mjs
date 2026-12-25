@@ -84,3 +84,44 @@ test('server startup failure does not open cached browser documents',async()=>{
  runInContext(script,context);await new Promise(resolve=>setImmediate(resolve));
  assert.equal(reads,0);assert.match(item('#app').innerHTML,/Servis nije dostupan/);assert.ok(!item('#app').innerHTML.includes('PRIVATE_CACHED_DOCUMENT'));
 });
+
+for(const phase of ['response','body','old-401'])test(`late ${phase} cannot refill a cleared workspace or clear a newly logged-in session`,async()=>{
+ const app=await harness(),normalFetch=app.context.fetch;
+ let release,bodyStarted;
+ const delayed=new Promise(resolve=>{release=resolve;}),started=new Promise(resolve=>{bodyStarted=resolve;});
+ const response={ok:phase!=='old-401',status:phase==='old-401'?401:200,json:async()=>{bodyStarted();return phase==='body'?delayed:[{id:'STALE_PRIVATE_RECORD'}];}};
+ app.context.fetch=async()=>phase==='body'?response:delayed;
+ const pending=runInContext('loadServerWorkspace()',app.context);
+ const rejected=assert.rejects(pending,/Sesija je promenjena/);
+ if(phase==='body')await started;
+ app.timeout();
+ if(phase==='old-401'){
+   app.context.fetch=normalFetch;
+   app.item('#login-form').elements={username:{value:'rater-a'},password:{value:'Isolated test passphrase!'}};
+   await app.item('#login-form').onsubmit({preventDefault(){}});
+ }
+ release(phase==='body'?[{id:'STALE_PRIVATE_RECORD'}]:response);
+ await rejected;
+ assert.ok(!runInContext('JSON.stringify(state.docs)',app.context).includes('STALE_PRIVATE_RECORD'));
+ if(phase==='old-401'){assert.equal(runInContext('state.user.id',app.context),USER.id);assert.match(app.item('#app').innerHTML,/id="pilot-vote-form"/);}
+ else{assert.equal(runInContext('state.docs.length',app.context),0);assert.match(app.item('#app').innerHTML,/id="login-form"/);}
+});
+
+test('late text-file reads cannot repopulate the reset import form',async()=>{
+ const app=await harness();let finish;
+ const file={name:'fictional.txt',size:64,text:()=>new Promise(resolve=>{finish=resolve;})};
+ app.item('#import-form').elements={title:{value:''},text:{value:''}};
+ const pending=app.item('#file-input').onchange({target:{files:[file]}});
+ app.timeout();finish('STALE_FILE_CONTENT');await pending;
+ assert.equal(app.item('#import-form').elements.text.value,'');
+});
+
+test('a PDF read completed after expiration sends no extraction or document request',async()=>{
+ const app=await harness();let finish;
+ app.item('#file-input').files=[{name:'fictional.pdf',arrayBuffer:()=>new Promise(resolve=>{finish=resolve;})}];
+ const form=app.item('#import-form');form.elements={text:{value:''}};
+ const before=app.requests.length;
+ const pending=form.onsubmit({preventDefault(){},currentTarget:form});
+ app.timeout();finish(new ArrayBuffer(1));await pending;
+ assert.equal(app.requests.length,before);assert.equal(form.elements.text.value,'');assert.equal(app.item('#import-error').textContent,'');
+});

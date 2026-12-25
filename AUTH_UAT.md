@@ -52,6 +52,7 @@ Record application commit, browser/version, local setup, operator, date, actual 
 | B11 | Simulate API unavailability during startup and refresh | Service-unavailable state; prior browser-demo records do not open as an authenticated fallback | NOT RUN |
 | B12 | Visit the report as coordinator, select a cohort and export its aggregate CSV | Counts/selection match; CSV excludes document text and reviewer names; export is logged | NOT RUN |
 | B13 | As coordinator, fill the import dialog (including a file); let the session expire. Repeat with a pending confirmation and with logout/401 | Dialogs close, import fields/file/rights reset, confirmation is cancelled, and the login view is available | NOT RUN |
+| B14 | Delay a document response/body, TXT read or PDF read until after expiration; repeat a delayed 401 after logging in again | Old results do not refill workspace/forms or log out the new session; a PDF whose local read finished after expiry is not uploaded | NOT RUN |
 
 Browser Back/forward restoration, refresh, multi-profile behavior and storage inspection must be observed in the actual chosen browser; HTTP success alone cannot establish them. Earlier unit tests are supporting evidence, not a substitute for this worksheet. A failed or unobserved row remains open; never mark the full browser workflow accepted based only on the automated script.
 
@@ -63,7 +64,13 @@ Outcome: **BLOCKED before B01**. Every browser case remains NOT RUN, including t
 
 Separate source review found that import/confirmation dialogs live outside `#app`: replacing the workspace with the login view did not reset or close them. The session cleanup now resets the import form (including file selection and rights checkbox), clears dialog messages/old toast, closes both dialogs and cancels a pending confirmation. Three Node VM regression cases exercise shipped HTML handlers for logout, a 401 response and the actual registered client timeout callback, using a simulated DOM. They do not establish real browser rendering, Back/forward-cache behavior, cancellation of in-flight operations or secure erasure from browser/process memory.
 
-Next action: run B01–B13 in an authorized local browser setup; retain private evidence and resolve failures before accepting the workflow. In-flight request/file-read behavior across session changes also needs a separate focused check.
+Next action: run B01–B14 in an authorized local browser setup; retain private evidence and resolve failures before accepting the workflow.
+
+## Separate asynchronous regression check — 2026-12-25
+
+Starting from `bb5190a34dd54d21db42a4459ce841ebe22c20c8`, source review identified late API results and file reads that could outlive `clearAccount()`. The client now increments a memory-only session generation on cleanup, rejects API results from an earlier generation after JSON decoding (before status handling), and checks local file reads before applying text or uploading PDF bytes. Text selection also must still match the selected file. A stale import error does not replace the new session's form message.
+
+Five additional Node VM cases delay response delivery, body decoding, a 401 until after a new login, text-file completion and PDF-byte completion. They use synthetic fixtures and a simulated DOM/fetch; they are supporting regression evidence, not browser acceptance. **B01–B14 remain NOT RUN.** Requests already sent can still finish on the server; the generation check discards client results rather than cancelling network traffic, revoking a cookie or reversing saved work. It does not establish cross-tab account synchronization, Back/forward-cache safety or secure memory erasure. Server role, CSRF, expiry and version checks remain authoritative.
 
 ## Scope and source
 
