@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createContext,runInContext} from 'node:vm';
-import {accountPilotAccess,accountSummary,loginView} from '../dist/accounts.js';
+import {accountActor,accountPilotAccess,accountSummary,loginView} from '../dist/accounts.js';
 import {pilotView} from '../dist/pilot.js';
 import {makeDocument} from '../dist/core.js';
 
@@ -13,7 +13,8 @@ test('account UI exposes the assigned workstation and escapes account names',()=
  assert.match(html,/id="pilot-slot" disabled/);assert.match(html,/readonly/);assert.ok(!html.includes('data-action="pilot-export"'));
  const coord=pilotView([d],d.id,'A',{role:'coordinator',actor:'Coordinator'});assert.ok(!coord.includes('id="pilot-vote-form"'));
  assert.ok(accountSummary({...USER,display_name:'<script>bad</script>'}).includes('&lt;script&gt;'));
- assert.match(loginView(),/autocomplete="current-password"/);
+ assert.match(loginView(),/autocomplete="current-password" maxlength="256"/);
+ const long=accountActor({...USER,username:'r'.repeat(64),display_name:'🎓'.repeat(100)});assert.equal(Array.from(long).length,100);assert.ok(long.endsWith(' (@'+'r'.repeat(64)+')'));
 });
 
 async function harness(){

@@ -100,7 +100,7 @@ class AuthAPItests(unittest.TestCase):
         command={'type':'adjudicate','version':paired['version'],'reviewer':'FORGED','category':'N','reason':'A source-based explanation of the final category.','confirmed':True}
         self.assertEqual(self.request(a,endpoint,'POST',command)[0],403)
         status,final,_=self.request(judge,endpoint,'POST',command);self.assertEqual(status,200);self.assertEqual(final['pilot']['adjudication']['userId'],judge['user']['id'])
-        _,_,_=self.request(coord,endpoint,'POST',{'type':'new-round','version':final['version'],'reviewer':'FORGED','reason':'Repeat the round after a protocol clarification.','confirmed':True})
+        status,_,_=self.request(coord,endpoint,'POST',{'type':'new-round','version':final['version'],'reviewer':'FORGED','reason':'Repeat the round after a protocol clarification.','confirmed':True});self.assertEqual(status,200)
         _,docs,_=self.request(b,'/api/documents');next_round=next(d for d in docs if d['id']==doc['id']);self.assertEqual(next_round['pilot']['history'],[]);self.assertNotIn('SECRET_A',json.dumps(next_round))
     def test_logout_revokes_the_cookie_session_for_reviewer(self):
         a=self.client('rater-a');self.assertIn('HttpOnly',a['cookie']);self.assertIn('SameSite=Strict',a['cookie']);self.assertIn('Path=/api',a['cookie'])
