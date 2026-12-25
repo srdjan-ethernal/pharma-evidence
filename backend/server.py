@@ -205,6 +205,9 @@ def model_request(text,config=None):
         result=json.loads(content)
         if not isinstance(result,dict):raise ValueError()
     except (KeyError,IndexError,TypeError,ValueError) as ex:raise ValidationError('Izlaz modela nije u dogovorenom formatu. Dokument nije izmenjen.') from ex
+    # A parseable JSON object is not sufficient when the service reports an incomplete/blocked output.
+    if body['choices'][0].get('finish_reason') not in (None,'stop'):
+        raise ValidationError('Model servis nije potvrdio normalan završetak odgovora. Dokument nije izmenjen. Proveri ograničenje izlaza i konfiguraciju servisa.')
     warnings=[];clean={}
     for key in FIELDS:
         f=result.get('fields',{}).get(key,{}) if isinstance(result.get('fields'),dict) else {}

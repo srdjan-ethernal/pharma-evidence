@@ -16,6 +16,9 @@ class FakeInference(BaseHTTPRequestHandler):
         result={'category':'P','fields':{'drug':{'value':'apixaban','evidence':'apixaban'},'dose':{'value':'999 mg','evidence':'NOT_IN_SOURCE'}},'analysisRun':{'runId':'FORGED_MODEL_METADATA'}}
         content='not JSON' if request['model']=='malformed-test' else json.dumps(result)
         body={'model':'mock-served-revision','choices':[{'message':{'content':content}}],'extra':'UNUSED_SERVICE_CONTENT'}
+        if request['model'].startswith('finish-'):
+            reason=request['model'][7:]
+            body['choices'][0]['finish_reason']=None if reason=='null' else reason
         raw=json.dumps(body).encode();self.send_response(200);self.send_header('Content-Type','application/json');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
     def log_message(self,*args):pass
 
@@ -28,6 +31,20 @@ def inference():
     finally:http.shutdown();http.server_close()
 
 class ProvenanceTests(unittest.TestCase):
+    def test_parseable_but_abnormal_completions_are_rejected_before_creating_a_run(self):
+        with inference() as (http,config):
+            for reason in ('length','content_filter','tool_calls','unknown'):
+                with self.subTest(reason=reason),self.assertRaisesRegex(ValidationError,'normalan završetak'):
+                    model_request(SOURCE,{**config,'name':'finish-'+reason})
+
+    def test_normal_and_legacy_unspecified_finish_reasons_remain_compatible(self):
+        with inference() as (http,config):
+            for name in ('finish-stop','finish-null','mock-requested-model'):
+                with self.subTest(name=name):
+                    result=model_request(SOURCE,{**config,'name':name})
+                    self.assertEqual(result['analysisRun']['requestedModel'],name)
+                    self.assertEqual(result['fields']['drug']['value'],'apixaban')
+
     def test_adapter_records_exact_request_settings_and_declared_labels_without_credentials_or_raw_output(self):
         with inference() as (http,config):
             result=model_request(SOURCE,config);run=result['analysisRun'];sent=http.received[0]['request']
@@ -114,9 +131,15 @@ class ProvenanceTests(unittest.TestCase):
                 status,doc=request('/api/documents',{'title':'API provenance fixture','text':SOURCE});self.assertEqual(status,201)
                 with patch('server.model_config',return_value=config):status,saved=request('/api/documents/'+doc['id']+'/analyze',{'version':doc['version']})
                 self.assertEqual(status,200);self.assertEqual(saved['analysisRun']['inputDocumentVersion'],1)
-                bad={**config,'name':'malformed-test'}
-                with patch('server.model_config',return_value=bad):status,error=request('/api/documents/'+doc['id']+'/analyze',{'version':saved['version']})
-                self.assertEqual(status,400);self.assertEqual(api.store.get(doc['id']),saved)
+                for name in ('malformed-test','finish-length','finish-content_filter','finish-tool_calls','finish-unknown'):
+                    with self.subTest(name=name):
+                        audit_before=api.store.db.execute('SELECT count(*) FROM audit').fetchone()[0]
+                        revisions_before=api.store.db.execute('SELECT count(*) FROM revisions').fetchone()[0]
+                        bad={**config,'name':name}
+                        with patch('server.model_config',return_value=bad):status,error=request('/api/documents/'+doc['id']+'/analyze',{'version':saved['version']})
+                        self.assertEqual(status,400);self.assertEqual(api.store.get(doc['id']),saved)
+                        self.assertEqual(api.store.db.execute('SELECT count(*) FROM audit').fetchone()[0],audit_before)
+                        self.assertEqual(api.store.db.execute('SELECT count(*) FROM revisions').fetchone()[0],revisions_before)
             finally:api.shutdown();api.server_close();api.store.close()
 
 if __name__=='__main__':unittest.main(verbosity=2)

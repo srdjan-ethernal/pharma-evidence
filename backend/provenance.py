@@ -5,7 +5,7 @@ Digests identify exact inputs/prompts, not anonymized data or deterministic exec
 """
 import hashlib, uuid
 
-ADAPTER_VERSION='0.6.0'
+ADAPTER_VERSION='0.6.1'
 PROMPT_VERSION='pv-extraction-v1'
 
 def text_digest(text):

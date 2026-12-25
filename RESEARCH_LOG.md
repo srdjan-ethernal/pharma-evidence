@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-25 — reject explicitly abnormal model completions
+
+Baseline inspected: main `5c33d78b290e131dc48b094b5c6d8e698af1587c`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the remote tree. README, prior findings, adapter, provenance and relevant tests were reread from the pinned commit; a fresh source copy was verified against its Git tree. Existing data/checkouts were preserved. The denied browser route was not retried.
+
+New vendor finding checked on 2026-12-25: Google's [current model card](https://developers.google.com/health-ai-developer-foundations/medgemma/model-card) now describes MedGemma 2 with E4B and 26B MoE variants, separately from earlier cards. Its benchmark sampling guidance differs from this app's fixed settings. The [setup guide](https://developers.google.com/health-ai-developer-foundations/medgemma/get-started) distinguishes deployment/runtime options. This is not a compatibility test or pharmacovigilance validation; no checkpoint, settings, runtime, paid service or weights were changed. An eventual selected checkpoint must be separately tested.
+
+New technical source: [vLLM engine documentation](https://docs.vllm.ai/en/latest/api/vllm/v1/engine/#vllm.v1.engine.FinishReason) distinguishes normal stop from length-limited termination, among other reasons. Project inspection confirmed that input above 60,000 characters is already rejected without slicing, but the adapter ignored output finish reasons. Thus parseable JSON could be accepted despite an explicitly abnormal termination signal.
+
+Bounded implementation: adapter `0.6.1` rejects an explicit non-stop first-choice reason before any successful manifest/store update. Missing/null reasons remain compatible with legacy endpoints, without claiming completion was verified. No automatic retry, tool execution, budget increase, schema migration or frontend change was added. Provider signals remain untrusted and a normal stop does not prove factual correctness, context coverage or clinical validity. New version metadata distinguishes future runs from old adapter behavior; historical runs are not retroactively certified.
+
+Two new focused tests cover abnormal reasons and normal/legacy compatibility using a loopback mock. The existing real-HTTP API test now checks that malformed and abnormal responses leave the saved document/run, revision count and audit count unchanged. All fixtures are fictional. Full Node/Python suites and demo sync are checked locally and on a separate branch before expected-SHA, non-forced main publication and Pages confirmation. No actual MedGemma inference or browser acceptance was performed.
+
+Next priority: actual selected-server contract tests, including finish reasons and token/context behavior, after authorized configuration and corpus decisions. Departmental protocol review and browser B01–B14 remain open. Do not raise budgets or advertise a new model integration from vendor documentation alone.
+
 ## 2026-12-25 — external benchmark claims need section-level consistency checks
 
 Baseline inspected: main `854f7e5cbf89d800b45cc0001658348998f9c59d`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the remote tree. Current README, protocol, source-check procedure, evaluation guide and previous findings were reread. A fresh isolated source copy was verified against the pinned Git tree; prior checkouts and data were preserved. The denied browser route was not retried.
