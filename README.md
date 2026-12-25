@@ -1,5 +1,7 @@
 # Pharma Evidence 0.6
 
+Offline evaluation preparation is now available through [the corpus-manifest tool](EVALUATION.md). It checks explicit partitions and account-bound current category references before any model-performance scoring. The app version and browser demonstration remain 0.6; no real model evaluation is bundled.
+
 Research prototype for evidence-linked pharmacovigilance literature review. It is not clinically validated or a production pharmacovigilance system. All five bundled examples are fictional, including their descriptions of medicines and events. They are not publications, patient reports, or medical evidence.
 
 ## Open the demo immediately

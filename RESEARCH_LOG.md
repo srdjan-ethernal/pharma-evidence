@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-25 — category corpus snapshot and partition checks
+
+Baseline inspected: main `d29a72fc63c03ca96ada0d6bc6616235f461a55f` (v0.6), with successful CI and Pages deployment and no open issues/PRs returned. The desktop environment was unavailable; a fresh cloud source copy was retrieved from the pinned GitHub commit. No in-progress repository workflow was returned. No existing user checkout or database was modified.
+
+The previous iteration identified frozen corpus partitions and reference-label provenance as the next priority. On 2026-12-25, the [official MedGemma model card](https://developers.google.com/health-ai-developer-foundations/medgemma/model-card), Usage and Limitations, was rechecked: it highlights representative validation data and the risk that prior exposure to evaluation material inflates measured generalization. A local split check cannot determine pretraining exposure. The new contribution is the concrete corpus-control implementation below, not a claim that this underlying concern is newly discovered.
+
+Engineering decision: add a separate offline CLI (`backend/evaluation.py`) rather than an automatic score or changes to live annotations. It freezes explicit development/validation/test assignments, requires completed account-bound category references, rejects cross-partition groups linked by DOI or normalized text, and verifies later source/reference changes. Synthetic records require explicit opt-in. The output avoids raw text/names/rationales but is still sensitive and unsigned. Distinct exported account IDs do not prove independent humans, and exact-key grouping does not detect all related papers or cases.
+
+Validation adds eight focused tests for round-trip verification, changes to source/reference/manifest, exact membership, incomplete or legacy references, synthetic opt-in, transitive duplicate grouping, exclusive file output and duplicate JSON keys/IDs. All fixtures are fictional. Existing app/backend suites and the standalone build check are run before publication; exact totals and deployment outcomes are recorded by GitHub Actions and the completion report. No actual MedGemma inference or clinical-performance measurement is performed.
+
+Next priority: obtain an agreed annotation/grouping protocol and representative authorized corpus, then add model-run/reference matching with explicit exclusions and denominators. An independently retained manifest and operational change controls are needed before describing a test set as access-controlled or immutable. See [EVALUATION.md](EVALUATION.md) for usage and limitations.
+
 ## 2026-12-25 — v0.6: preserve model-run context before evaluating performance
 
 Baseline inspected: main `f4bae022402c39bc868443b6e3117260ce76c1a1` (v0.5). Its CI and Pages deployment succeeded; no open GitHub issues or pull requests were returned. Local source was compared with the current remote tree before editing. Public Pages assets are preserved. Existing scope remains a synthetic static demo and an optional loopback backend.
