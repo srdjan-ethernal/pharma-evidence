@@ -1,6 +1,6 @@
 # Predlog protokola anotacije — Pharma Evidence
 
-Status: **NACRT ZA RAZMATRANJE, NIJE ODOBREN**. Verzija nacrta 0.1; datum 25.12.2026. Namenjen razgovoru sa departmanom za farmakologiju Medicinskog fakulteta u Novom Sadu. Ne predstavlja dogovor, učešće ili podršku fakulteta. Nema priloženih stvarnih publikacija ili podataka pacijenata.
+Status: **NACRT ZA RAZMATRANJE, NIJE ODOBREN**. Verzija nacrta 0.2; datum 25.12.2026. Namenjen razgovoru sa departmanom za farmakologiju Medicinskog fakulteta u Novom Sadu. Ne predstavlja dogovor, učešće ili podršku fakulteta. Nema priloženih stvarnih publikacija ili podataka pacijenata.
 
 ## 1. Odluka koju pilot treba da podrži
 
@@ -56,6 +56,26 @@ Registar je predloženi ručni postupak; aplikacija nema sva ova posebna polja n
 Predlog odvajanja: kalibracioni skup ostaje development; validation služi dogovorenim proverama; test se ne koristi za menjanje pravila/prompta. Povezane publikacije i opisi istog slučaja idu u istu particiju, po ručnoj stručnoj proveri. Postojeći CLI otkriva neke veze preko DOI-a/teksta, ali ne sve. Broj zapisa i način uzorkovanja ostaju otvorene odluke — nema tvrdnje da je mali probni skup dovoljan za naučne zaključke.
 
 ## 6. Nezavisna procena i usaglašavanje
+
+### Preduslov: vernost izdvojenog PDF teksta
+
+Provereno 25.12.2026: [dokumentacija pypdf 6.21.0](https://pypdf.readthedocs.io/en/6.21.0/user/extract-text.html) opisuje teškoće sa tabelama, razmacima i rasporedom teksta; slike ne pretvara u tekst, a postojeći OCR sloj može sadržati greške. Ova verzija dokumentacije je u dozvoljenom projektnom opsegu zavisnosti, ali nije dokaz da je baš ona instalirana. Citat pronađen u izdvojenom tekstu ne potvrđuje njegovo podudaranje sa prikazanim PDF-om.
+
+**Predlog ručne kontrole pre A/B procena:** koordinator poredi prikaz dozvoljenog originala sa tačno sačuvanim tekstom. U privatnom registru beleži lokalni ID/verziju teksta, referencu originala, alat/verziju ako je poznata, proveravača, datum, pregledane stranice i nalaz `prihvatljiv`, `potrebna_dorada` ili `neprovereno`. To su predloženi statusi registra, nisu nova aplikaciona polja.
+
+| Provera | Šta zabeležiti |
+| --- | --- |
+| Obuhvat dokumenta | Očekivane i pregledane stranice, početak/kraj teksta, prilozi i praznine; prazna stranica nije sama po sebi greška. |
+| Redosled čitanja | Da li su spojene kolone, zaglavlja, fusnote ili odvojeni opisi pacijenata. |
+| Značenje i simboli | Posebno negacija, lek, doza, jedinica, decimalni znak, vreme i ishod; ne popravljati nagađanjem. |
+| Tabele, slike i OCR sloj | Da li je relevantan sadržaj izostavljen ili pogrešno pridružen; vizuelni tekst ne mora postojati u izdvojenom sloju. |
+| Ograničenje pregleda | Tačne stranice/odeljci koji nisu provereni, problem i dogovorena sledeća radnja; uzorak stranica nije potpuna potvrda. |
+
+Ako nedostaje kontekst potreban za odluku, zadržati U/otvorenu procenu i privatno obrazloženje. Ne nazivati zapis negativnim ili kompletnim zbog uspešnog importa. Izvorni tekst aplikacije je nepromenljiv: za naknadno proverenu ispravku pripremiti zaseban novi dokument po kontrolisanom postupku, privatno povezati verzije i sprovesti novu procenu; sačuvati prethodni zapis i proveriti uticaj na particije i manifest. Ne pretvarati ispravljeni tekst u navodno originalno izdvajanje.
+
+Ovo nije automatska blokada importa/odobravanja, OCR ili potvrda kvaliteta. Postojeće tehničke provere dužine, veličine i broja strana ne utvrđuju potpunost sadržaja. Nije obavljena provera stvarnog PDF korpusa niti utvrđen prag prihvatljivosti sa departmanom.
+
+### Nezavisna procena
 
 1. Koordinator pripremi izvore i zatvori verziju pravila; A/B ne vide rezultate modela. Svaka uloga koristi svoj nalog i odgovarajući odvojeni browser profil. Koordinator ima pristup svim podacima i ne smatra se slepim ocenjivačem.
 2. A i B samostalno pročitaju isti sačuvani tekst i predaju kategoriju, razlog i potvrdu. U razlogu navedu kratki relevantni odlomak ili lokaciju u tekstu, razlog odluke i ograničenje. Ne zamenjivati izvornu formulaciju pretpostavljenim odnosom lek–događaj.

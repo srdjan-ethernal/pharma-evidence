@@ -42,6 +42,8 @@ python -m pip install -r backend/requirements.txt
 
 TXT, Markdown and pasted text do not require dependencies. PDF upload is limited to 8 MB and 150 pages. Encrypted files and scanned documents without extractable text are not supported. There is no OCR in this version. Source text is limited to 150,000 characters; model requests to 60,000 characters.
 
+A successful PDF import does not establish complete or faithful extraction. Tables, page images and existing OCR layers need comparison with the authorized original before pilot annotation; a literal quote match checks only the saved text. [Pilot protocol section 6](PILOT_PROTOCOL.md#6-nezavisna-procena-i-usaglašavanje) proposes a private manual review record. The app does not enforce that procedure or certify extraction quality.
+
 ## First workflow
 
 1. Open a fictional example from **Literatura**.

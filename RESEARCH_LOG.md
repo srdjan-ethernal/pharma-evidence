@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-25 — PDF extraction fidelity before independent annotation
+
+Baseline inspected: main `f495cf4be2d4ebff04989cc15582c8426c465d6f`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, research history, pilot/evaluation requirements, PDF handler and import flow were reread. A fresh source copy was byte-verified against the pinned Git tree, preserving previous data/work.
+
+New primary source checked on 2026-12-25: [pypdf 6.21.0 extraction documentation](https://pypdf.readthedocs.io/en/6.21.0/user/extract-text.html) describes layout/table/whitespace ambiguities, absent image extraction and possible errors in existing OCR layers. This documented version is within the declared `>=5.0,<7.0` range; no installed version, corpus behavior or upgrade suitability is inferred. No dependency or extraction mode was changed.
+
+Code finding: the handler joins page text, checks total length and returns a page count; import can then create a document. Those checks cannot establish that all visually relevant content survived. The model's substring citation check operates on that saved text, not the original PDF. A new automatic empty-page rejection would also reject legitimate blank pages and miss other corruption, so no unsupported heuristic was added.
+
+Bounded improvement: draft pilot protocol 0.2 adds a proposed manual PDF-fidelity prerequisite with private source/version/tool context, exact inspected pages, layout/negation/unit/table checks, explicit incomplete-review status and controlled new-document handling for corrected text. README links to it. The procedure is not software-enforced or faculty-approved; no actual PDF corpus was inspected and no extraction/model quality metric was measured. Runtime, adapter and static-demo behavior are unchanged.
+
+Local checks cover UTF-8, whitespace, relative Markdown files/section link and generated-demo synchronization. Existing full CI must pass on a separate branch before expected-SHA, non-forced main publication and Pages confirmation; no new local runtime tests, browser acceptance or OCR execution is claimed.
+
+Next priority: agree retrieval/sampling and source-fidelity responsibilities plus field-reference rules with the department, then retain a privately reviewed initial corpus. M01–M04 selected-server and B01–B14 account-browser acceptance remain open. Future extraction code should follow observed authorized fixtures and agreed requirements rather than an unvalidated quality threshold.
+
 ## 2026-12-25 — record retrieval and selection before corpus freezing
 
 Baseline inspected: main `b070a1f2c42375a795d9a10ccf360b541492307a`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous results, pilot/source procedures and evaluation requirements were reread. An isolated source copy was byte-verified against the pinned Git tree, preserving prior work and data.
