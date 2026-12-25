@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-25 — external benchmark claims need section-level consistency checks
+
+Baseline inspected: main `854f7e5cbf89d800b45cc0001658348998f9c59d`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the remote tree. Current README, protocol, source-check procedure, evaluation guide and previous findings were reread. A fresh isolated source copy was verified against the pinned Git tree; prior checkouts and data were preserved. The denied browser route was not retried.
+
+New primary-source finding: the [Horilyk and Levytska paper](https://pharmed.zsmu.edu.ua/article/view/366907) has a cross-language recall discrepancy, confirmed in the PDF's first-page image and Table 2. Exact locations are recorded in SOURCE_CHECKS.md. Its cause remains unresolved; no retraction or misconduct is inferred.
+
+Additional primary reading: [Li et al. (27 June 2024)](https://www.frontiersin.org/journals/drug-safety-and-regulation/articles/10.3389/fdsfr.2024.1379260/full), Methods 2.1–2.2, evaluates binary chlorine-safety abstract screening with varying examples across repeated runs; that experiment is not a test of six-field extraction or this project's categories. No benchmark number from either paper is transferred to MedGemma. Some other candidate full-text pages were inaccessible, so their search-result performance claims were not used as evidence.
+
+Decision: no runtime or scoring change is justified. Added a bounded section to [SOURCE_CHECKS.md](SOURCE_CHECKS.md) requiring cross-section/language consistency, explicit scope/denominators and an unresolved hold rather than selective citation. This is a proposed manual review rule; it reuses existing worksheet statuses and does not imply completed source-status screening, automated enforcement or faculty approval. No real study data, model inference, external contact or private material was used.
+
+Validation is limited locally to Markdown targets, UTF-8, whitespace and unchanged demo build; the existing full CI must pass on a separate branch before an expected-SHA, non-forced main update and Pages confirmation. No new tests, clinical acceptance threshold or model-performance percentages are added. Next priority remains departmental protocol review and actual browser evidence B01–B14; a later model study must separately define category and field-reference outcomes before selecting an evaluation corpus or comparing models.
+
 ## 2026-12-25 — provider-specific source-status register
 
 Baseline inspected: main `d0b15d41e76d6821ed72f95320408a9aee9117cf`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the remote tree. Current README, protocol, evaluation guide, source and earlier findings were reread; an isolated source copy was verified against the remote Git tree. The denied browser route was not retried, and existing data/checkouts were preserved.
