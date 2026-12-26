@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-26 — separate outcome extraction from intensity and seriousness assessment
+
+Baseline inspected: main `0ffbd7cc06bf0b2bda35f13e503bc948a834a18a`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous results, protocol/calibration material, six-field schema and the proposed quality-page subset were reread. All 66 pinned text blobs were verified into an isolated copy, preserving earlier work/data.
+
+New primary-source detail examined 26 December 2026: [ICH E2A II.B](https://database.ich.org/sites/default/files/E2A_Guideline.pdf) separates severity from seriousness; [ICH E2D(R1) 2.1.3](https://ich.org/wp-content/uploads/2026/10/ICH_E2DR1_Step4_FinalGuideline_2025_0819.pdf) addresses actual life risk at the event and important medical events beyond hospitalization. These are established definitions newly examined for this specific annotation gap, not a new policy or a study result. The source documents were read directly; no patient's case was classified.
+
+Project gap: outcome is a free-text cited field, while the quality page proposes a serious-case subset without implementing a structured seriousness decision. Protocol draft 0.5 adds three fictional discussion cases and asks reviewers to preserve distinct source statements, timing and missing context. It makes the need for independently agreed subset/reference rules explicit. This is author-written educational material based on ICH sources, not an official translation, faculty endorsement, Serbian legal determination or regulatory triage algorithm.
+
+Only README, the pilot draft and this log change. Runtime, schemas, labels, authored demo records, model/prompt/settings and proposed numeric targets remain unchanged. No expert exercise, actual source annotation, MedGemma inference or browser acceptance was performed. Local Node tests, standalone sync, documentation consistency, whitespace and Markdown targets are checked before full separate-branch Actions, an expected-SHA non-forced main update and Pages confirmation. Software checks do not establish the quality of the proposed human training.
+
+Next priority: the pilot team should review these distinctions alongside independent category/citation calibration and agree the scope and reference rules of any serious-case subset before using it in a performance claim. The authorized corpus, private baseline, institutional approval, B01–B14/M01–M04 and actual model interoperability remain open. Descriptive A/B agreement is not model accuracy.
+
 ## 2026-12-26 — preserve scalar distinctions when verifying frozen manifests
 
 Baseline inspected: main `c5ccfaeb48c049f943c5c8dfbcd665364189c492`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, preceding results and offline tools were reread. All 66 pinned text blobs were verified into an isolated copy, preserving previous work/data.

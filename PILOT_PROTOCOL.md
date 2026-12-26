@@ -1,6 +1,6 @@
 # Predlog protokola anotacije — Pharma Evidence
 
-Status: **NACRT ZA RAZMATRANJE, NIJE ODOBREN**. Verzija nacrta 0.4; datum 26.12.2026. Namenjen razgovoru sa departmanom za farmakologiju Medicinskog fakulteta u Novom Sadu. Ne predstavlja dogovor, učešće ili podršku fakulteta. Nema priloženih stvarnih publikacija ili podataka pacijenata.
+Status: **NACRT ZA RAZMATRANJE, NIJE ODOBREN**. Verzija nacrta 0.5; datum 26.12.2026. Namenjen razgovoru sa departmanom za farmakologiju Medicinskog fakulteta u Novom Sadu. Ne predstavlja dogovor, učešće ili podršku fakulteta. Nema priloženih stvarnih publikacija ili podataka pacijenata.
 
 ## 1. Odluka koju pilot treba da podrži
 
@@ -42,6 +42,22 @@ Svi primeri ispod su izmišljeni i predstavljaju predložene odluke, ne medicins
 | Isti pacijent opisan u drugoj publikaciji sa novim detaljima | Proceniti kategoriju, ručno povezati grupu | Novi dokument nije automatski novi pacijent; ne brisati ga bez traga. |
 
 Tim treba da doda sopstvene dozvoljene primere pre prihvatanja pravila. Sintetički primeri ne dokazuju reprezentativnost korpusa.
+
+### Ishod, intenzitet i ozbiljnost nisu ista anotacija
+
+Terminološki izvori, provereni 26.12.2026: [ICH E2A, odeljak II.B](https://database.ich.org/sites/default/files/E2A_Guideline.pdf) razlikuje intenzitet (`severity`) od ozbiljnosti (`seriousness`). [ICH E2D(R1), odeljak 2.1.3](https://ich.org/wp-content/uploads/2026/10/ICH_E2DR1_Step4_FinalGuideline_2025_0819.pdf) razmatra stvarnu ugroženost života u vreme događaja i medicinski važne događaje koji ne moraju uključivati hospitalizaciju. Izvor: ICH, © ICH; ovo je sažetak za obuku koji su sastavili autori nacrta, nije službeni prevod niti ICH odobren postupak. E2A se odnosi na razvojnu fazu leka; E2D(R1) daje postregistracioni kontekst. Ovde se ne određuju obaveze prijavljivanja u Srbiji.
+
+**Predlog za anotatore:** u `outcome` sačuvati opis ishoda potkrepljen izvorom; odvojeno u privatnoj belešci zadržati autorov opis intenziteta, vremenski tok i činjenice koje zahtevaju stručni pregled. Ne pretvarati reč „težak” u automatsku oznaku ozbiljnosti, niti kasniji oporavak u dokaz da raniji događaj nije bio ozbiljan. Nepostojanje navoda nije negativan nalaz. Ako je kontekst nedostupan, zabeležiti ograničenje bez dopunjavanja teksta znanjem ili pretpostavkom.
+
+Sledeći odlomci su potpuno izmišljeni i služe razgovoru o potkrepljenosti tvrdnje, bez konačne kliničke odluke:
+
+| Izmišljeni odlomak | Šta razdvojiti u kalibraciji |
+| --- | --- |
+| „Događaj X bio je veoma intenzivan. Drugi podaci nisu dati.” | Opis intenziteta postoji; kriterijumi ozbiljnosti i ishod nisu opisani. Ne dopisivati ih. |
+| „Osoba Alfa bila je životno ugrožena tokom događaja X; kasnije se oporavila.” | Sačuvati i raniji navod i kasniji ishod, sa njihovim vremenom. Oporavak ne briše prethodni tekst. |
+| „Nije bilo hospitalizacije. Za druge medicinski važne okolnosti potreban je dodatni izvod.” | Zabeležiti raspoloživi navod i nedostajući kontekst; sama odsutna hospitalizacija ne rešava stručnu procenu. |
+
+Aplikacija ima šest slobodnih polja sa citatima, bez strukturisanih kriterijuma ozbiljnosti. P/S/N/U i glavno odobrenje dokumenta ne predstavljaju takvu procenu. Predloženi podskup „ozbiljni relevantni primeri” na stranici Kvalitet tek zahteva nezavisno dogovorena pravila i stručne reference; ne izvodi se automatski iz `outcome`, izraza u tekstu ili kategorije P. Ova dopuna ne menja kategorije, pragove, podatke ili runtime i ne sprovodi regulatornu trijažu.
 
 ### Dodatna kalibracija: pomen nije isto što i odnos
 
