@@ -1,5 +1,23 @@
 # Pharma Evidence research and development log
 
+## 2026-12-26 — screen knowledge-augmentation evidence before changing extraction
+
+Baseline inspected: main `3c7f979f2bb38fbdfe741ea27f0c64b941ddc036`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, prior research, offline evaluation limits and adapter provenance were reread. An isolated copy was byte-verified against the pinned text blobs; existing work/data were preserved.
+
+New candidate primary source screened on 2026-12-26: [AI-Empowered Multimodal Data Integration and Knowledge Discovery for Pharmacovigilance, medRxiv v1, DOI 10.64898/2026.10.20.26365969](https://www.medrxiv.org/content/10.64898/2026.10.20.26365969v1.full). Search-indexed primary-text excerpts describe knowledge-graph augmentation for drug-specific ADE summaries and clinical drug–ADE relation extraction. They distinguish inferred from extracted relations, retain source metadata, and separate final evaluation medications from prompt-development medications. These are reported study methods, not independently reproduced findings. This is a preprint, not established clinical evidence.
+
+Access boundary: direct HTML/PDF retrieval failed. Only indexed abstract/method/discussion excerpts were available; the complete article, figures, numeric tables, supplementary prompts and exact MedGemma checkpoint/runtime were not verified. No performance number is adopted. A separately surfaced DDI-model study was not used to justify implementation because its full-source/version checks also remained incomplete. Do not treat search excerpts as a full paper audit.
+
+Project interpretation: a plausible research direction is controlled external context, but drug-summary ratings and clinical relation benchmarks are not P/S/N/U literature screening, exact-source field extraction or MedGemma 2 compatibility evidence. A graph association or ingredient-based inference must not silently become a finding asserted by the selected publication. Existing literal-quote validation cannot establish that semantic distinction.
+
+Proposed next experiment, contingent on rights, an approved source/reference corpus and an actual selected endpoint: compare no external context with one frozen retrieval resource under the same recorded model/prompt/settings, and include a separately identified irrelevant-context challenge. Retain retrieval version, selected passages/identifiers and per-run linkage privately; evaluate source-grounded relations and unsupported assertions separately from document categories. Reserve development examples for prompt choices and keep final references independent. This is a proposal, not an implemented retriever, approved protocol amendment or promised performance improvement.
+
+Decision for this iteration: record the research candidate and evidence limits only. No runtime, schema, model/prompt/settings, dependency, terminology resource, KG integration or new UI is justified by the available evidence. No weights, full papers, patient data or licensed terminology were downloaded; no actual model/corpus evaluation was run. Public static-demo contents remain synthetic and unchanged.
+
+Local validation passed: research-log-only diff, whitespace and relative Markdown file targets. Separate-branch Actions review must precede an expected-SHA non-forced main update and Pages confirmation. Software CI does not verify the source paper or any scientific hypothesis.
+
+Next priority: obtain and review the full version and supplements before designing any augmentation study; keep the current private-pilot baseline, approved protocol, calibration, B01–B14/M01–M04 and independent source/reference decisions ahead of feature expansion. MedGemma remains unconfigured and unvalidated; descriptive A/B agreement is not model accuracy.
+
 ## 2026-12-26 — make protocol changes and deviations reviewable
 
 Baseline inspected: main `3f558d628300847de97dd783095d884083d244e4`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous findings, current pilot draft and its version/change requirements were reread. A separate source copy was byte-verified against the pinned text blobs; previous work/data were preserved.
