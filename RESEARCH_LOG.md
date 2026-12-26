@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-26 — review executed query semantics before selecting the annotation corpus
+
+Baseline inspected: main `4859d3f9a0dae618ba2de589749cbfa775d0c412`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, prior findings and search worksheet were reread. All 66 pinned text blobs were verified into an isolated copy, preserving prior work and data. The preceding local rehearsal succeeded without source changes; it did not establish search quality or actual model/browser acceptance.
+
+New primary-source detail checked on 26 December 2026: [PubMed User Guide](https://pubmed.ncbi.nlm.nih.gov/help/), phrase searching and wildcard sections, describes disabling ATM for wildcards and falling back from an unindexed quoted phrase. This is newly examined project detail, not a newly introduced NLM policy. No query was executed or retrieval result claimed.
+
+Bounded proposal: search worksheet draft 0.3 adds executed-translation review and a blank private known-example check record. It preserves unsuccessful controls, provenance and reviewer reasoning, distinguishes query-development material from independent model references, and avoids interpreting control retrieval as corpus-wide sensitivity. README explains the scope. This is an unapproved human procedure, not automatic query repair, a measured search strategy or institutional endorsement.
+
+Only three documentation files change; runtime, schemas, corpus, annotations, model/prompt/settings and synthetic demo assets remain unchanged. Whitespace, relative Markdown targets, standalone sync and the existing Node suite are checked locally; full separate-branch Actions must pass before an expected-SHA non-forced main update and Pages confirmation. These checks do not validate the human procedure.
+
+Next priority: a departmental reviewer should agree scope/synonyms and examine the executed strategy with permitted known examples before corpus selection. Retain search-development decisions separately from final evaluation references. Actual source rights, independent annotation calibration, B01–B14/M01–M04, institutional approval and MedGemma interoperability remain open; descriptive agreement is not model accuracy.
+
 ## 2026-12-26 — distinguish a successful metadata response from a current source-status check
 
 Baseline inspected: main `48eb07ea6263faa4ef3e4a580d011b5bf575cfa3`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, preceding results, pilot draft, source-check/search worksheets and acceptance tasks were reread. All 66 pinned text blobs were verified into an isolated copy, preserving earlier work/data.

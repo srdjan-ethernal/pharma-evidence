@@ -1,6 +1,6 @@
 # Predlog evidencije pretrage i izbora korpusa
 
-Status: **NACRT, NIJE ODOBREN NI POPUNJEN**. Verzija 0.2, 26.12.2026. Kopirati u odobreno privatno skladište; jedan zapis po izvršenoj pretrazi i zaseban zapis za svako ponavljanje. Ovaj javni obrazac ne dokazuje da je pretraga sprovedena. Dopunjuje [protokol pilota](PILOT_PROTOCOL.md) i [proveru pojedinačnih izvora](SOURCE_CHECKS.md).
+Status: **NACRT, NIJE ODOBREN NI POPUNJEN**. Verzija 0.3, 26.12.2026. Kopirati u odobreno privatno skladište; jedan zapis po izvršenoj pretrazi i zaseban zapis za svako ponavljanje. Ovaj javni obrazac ne dokazuje da je pretraga sprovedena. Dopunjuje [protokol pilota](PILOT_PROTOCOL.md) i [proveru pojedinačnih izvora](SOURCE_CHECKS.md).
 
 ## Provereni nalazi i ograničenja
 
@@ -32,6 +32,24 @@ Prazno znači nepopunjeno, nikada nula. Planirane vrednosti jasno razlikovati od
 | Izabrano polje/tag datuma; fiksne granice i obrazloženje; izvorna relativna formulacija ako postoji | |
 | Dogovoreno preklapanje intervala, nepokriven period i plan nadoknade posle neuspeha | |
 | Novi identifikatori, ponovo pronađeni identifikatori i promene ranijih zapisa, odvojene evidencije | |
+| Stručni pregled prevoda/sintakse: proveravač, datum, uočene razlike i odluka | |
+| Privatna evidencija unapred odabranih kontrolnih primera i ishoda provere upita | |
+
+## PubMed: nameravani upit nije isto što i izvršeni prevod
+
+Detalji iz [NLM vodiča, Phrase searching i Wildcards](https://pubmed.ncbi.nlm.nih.gov/help/), provereni 26.12.2026: wildcard isključuje automatsko mapiranje termina (ATM) i uključivanje užih MeSH pojmova. Ako fraza pod navodnicima nije u indeksu fraza, PubMed ignoriše navodnike, primenjuje ATM i prikazuje upozorenje. To su dokumentovana pravila PubMed-a, ne svih baza, niti nova izmena NLM-a.
+
+**Predlog provere pre izbora korpusa:** drugo odgovorno lice poredi nameravane pojmove sa celim izvršenim Search Details prevodom i upozorenjima. Zabeležiti da li su sinonimi, dogovorene varijante naziva leka, fraze, polja i Booleove zagrade obuhvaćeni kako je planirano. Ne pretpostavljati da dodavanje `*` samo proširuje isti skup ili da navodnici garantuju izvršenu pretragu tačne fraze. Izmenu dokumentovati novim pokušajem i obrazložiti; ne prepisivati prethodni rezultat.
+
+U privatnoj kopiji ponoviti red za svaki unapred odabrani, dozvoljeni kontrolni primer:
+
+| Lokalni ID/odobreni identifikator | Zašto se očekuje u obuhvatu; poreklo izbora | Pronađen / nije pronađen / nije provereno | Objašnjenje, dokaz i odluka proveravača |
+| --- | --- | --- | --- |
+| | | | |
+
+Nepronađen primer zahteva ispitivanje: može nedostajati zapis ili indeksiranje, biti van dogovorenog obuhvata ili ukazati na problem upita. Ne zaključivati automatski da je upit pogrešan, niti menjati obuhvat samo radi pronalaska svih primera. Nalaz i razloge zadržati i kada upit ostaje isti. Kontrolni primeri korišćeni za razvoj upita nisu automatski nezavisne reference za model. Njihova uspešna pretraga nije procena ukupne osetljivosti ili reprezentativnosti korpusa.
+
+Ovaj deo je nepopunjen predlog ljudske provere; nema izvršenih upita, stvarnih identifikatora, izmerenog obuhvata, automatskog popravljača sintakse ili promene CLI-ja.
 
 ## Ponovljene PubMed pretrage: datum rada nije datum zapisa
 
