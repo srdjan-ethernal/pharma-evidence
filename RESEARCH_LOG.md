@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-27 — preserve annotation meaning when consuming CSV exports
+
+Baseline inspected: main `f665d5fc9a1db174cb5a9c1148005ef4ed1586bf`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous results and the three CSV export paths were reread. All 66 pinned text blobs were verified into an isolated copy; previous work and ignored data were preserved. The preceding source screen produced no public change or model-performance result.
+
+New primary-source detail checked on 27 December 2026: [Microsoft's Excel guidance](https://support.microsoft.com/en-us/excel/keeping-leading-zeros-and-large-numbers) documents automatic type conversions and importing selected columns as text. This is established spreadsheet behavior newly examined for this project's export instructions, not a new pharmacovigilance finding. It does not establish the behavior of every Excel version, locale or another spreadsheet product.
+
+Project gap: all three CSV paths use the existing quoted UTF-8 encoder with formula escaping, but the README did not describe downstream type conversion or distinguish an added escape apostrophe from an annotation edit. The proposed manual procedure retains original CSV/JSON, uses a typed working import, compares fictional formatting controls and records operator settings privately. Raw field values in current JSON and the scopes/recovery limits of the different exports remain distinct. A spreadsheet working copy does not become an application import or frozen reference artifact.
+
+Only README and this log change. No runtime, schema, CSV columns/escaping, model/prompt/settings, corpus, labels or synthetic demo assets change. A local exploratory round trip encoded 12 fictional formatting controls with the existing JavaScript CSV encoder and read them using Python's literal CSV parser: all matched the expected strings, including two deliberate formula-protection prefixes. The approved-record row builder also retained a leading-zero ID before encoding. These ignored local fixtures are not published and this check did not run Excel or LibreOffice. It demonstrates serialization, not spreadsheet acceptance or annotation quality.
+
+Validation: the existing 54 Node tests and standalone-demo sync passed locally; documentation diff, UTF-8/whitespace and relative Markdown targets are reviewed. Full separate-branch Actions must pass before an expected-SHA non-forced main update and Pages confirmation. No new permanent tests are added for this documentation-only procedure. No actual model inference or authorized pilot data is involved.
+
+Next priority: rehearse this import procedure with synthetic controls in the pilot team's actual spreadsheet version/locale and retain the result privately. The main scientific prerequisites remain an agreed private baseline, authorized corpus and independent annotation calibration. Institutional approval, B01–B14/M01–M04 and actual MedGemma interoperability remain open; descriptive A/B agreement is not model accuracy.
+
 ## 2026-12-26 — distinguish example-context robustness from fixed-request repeatability
 
 Baseline inspected: main `6d640ae28e89b7d7eae17bad7af1e08d77ddc54c`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, prior findings and evaluation limits were reread; all 66 pinned text blobs were verified into an isolated copy. Earlier work/data were preserved.

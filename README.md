@@ -87,6 +87,19 @@ The `dist/` directory is also a standalone static app. Serve it over HTTP rather
 
 The local server uses SQLite for documents, version snapshots and activity history. Browser-demo names remain self-declared. The optional local account mode described below adds account-bound roles, but does not provide institutional identity proof, internet deployment controls, immutable regulatory records, electronic signatures or validated regulatory submissions. There is no MedDRA integration. CSV contains approved records only, with citations and explicit synthetic-data labels; CSV formula injection is escaped. JSON export and additive backup import are included; see the backup section below.
 
+### Read CSV exports without changing annotation values
+
+For pilot analysis, retain the downloaded CSV and contemporaneous JSON in a restricted project folder; work on copies. These exports have different scopes, and CSV is not a full workspace backup. The original JSON preserves current field values before CSV formula escaping; see the backup and pilot sections for recovery limits. Do not upload actual exports to this public repository or demo.
+
+[Microsoft's Excel guidance](https://support.microsoft.com/en-us/excel/keeping-leading-zeros-and-large-numbers), checked 27 December 2026, describes automatic conversion of leading-zero identifiers, long numbers and date-like text. CSV quoting does not declare a spreadsheet column type. Proposed operator procedure:
+
+1. Import a working CSV copy through **Data > From Text/CSV**. In the import/query editor, set identifier and annotation columns to **Text** before loading; replace any automatically inferred type conversion. Menu names depend on the Excel version.
+2. Before analysis, compare column alignment, row counts and selected values with the retained originals. Include fictional formatting controls such as `00123`, `1234567890123456`, `1E10`, `MAR1`, accented text and text with commas, quotes or line breaks. These are formatting strings, not clinical examples. Record spreadsheet version, locale and import settings privately.
+3. The existing CSV encoder prefixes formula-looking values with an apostrophe. A literal CSV reader may retain that added character. Keep the escaped original and distinguish it from the JSON value when comparing annotations; do not bulk-strip apostrophes or infer a reviewer edit from this prefix.
+4. If values changed, reimport from the untouched export with explicit text types. Formatting already-converted cells cannot recover discarded digits. Keep derived workbooks separate; they are not application import files or frozen evaluation inputs.
+
+This is a proposed manual check, not enforced by the app. UTF-8 BOM, quoting and formula escaping do not establish compatibility with every spreadsheet/import path. No Excel or LibreOffice acceptance test has been completed for this procedure; perform it on synthetic controls in the pilot's actual environment before handling authorized exports.
+
 ## Tests
 
 ```powershell
