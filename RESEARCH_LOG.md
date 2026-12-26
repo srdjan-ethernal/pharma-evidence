@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-26 — inspect repeated citation occurrences without editing the record
+
+Baseline inspected: main `290fc36674a39bad114f263dede94de30baaf9c8`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, prior ambiguity/calibration findings, the review UI and shipped-demo tests were reread. A fresh isolated copy was byte-verified against all pinned text blobs; previous work/data were preserved.
+
+New implementation gap addressed: repeated quotes were counted but only the first could be directly highlighted. Two new shipped-demo regressions failed on the baseline; the updated controls allow inspection of each occurrence, including overlaps, without retyping or relinking a quote. Previous/next stop at the boundaries and are hidden for zero/one match; the status reports the active occurrence. Native buttons retain ordinary keyboard activation. A third regression covers approved-record browsing and document-change reset.
+
+Primary context checked 2026-12-26: [W3C Text Quote Selector](https://www.w3.org/TR/annotation-model/#text-quote-selector) discusses multiple matches, and the [WAI button pattern](https://www.w3.org/WAI/ARIA/apg/patterns/button/) describes keyboard activation. The earlier ambiguity finding is continuing context, not a new scientific claim. This is not a W3C annotation-selector implementation: internal string offsets serve display only and are not serialized as standardized character anchors.
+
+Bounded implementation: temporary occurrence state resets on citation click, manual linking, document navigation and account cleanup. Only source highlighting, status text and navigation buttons update when stepping; annotations, approval, dirty state and unsaved form/quote state are preserved. Source HTML remains escaped. Backend, schemas, model/prompt/settings, data corpus and authored demo annotations are unchanged; both standalone HTML files are regenerated from the same source. README and the pilot draft explain that the selected occurrence is not stored.
+
+Local verification passed: all 54 Node and 79 Python tests, JavaScript syntax, regenerated-demo sync, changed-file whitespace and relative Markdown targets. Synthetic VM tests exercise next/previous boundaries, different fictional subjects, Unicode/HTML text, overlapping matches, missing/unique quotes, quote switching, approved records and navigation reset, with no network requests. Local full Node/backend suites, syntax, generation sync, Markdown file targets and changed-file review precede separate-branch CI, expected-SHA non-forced main update and Pages confirmation. No actual browser/operator acceptance, institutionally approved calibration or MedGemma inference was performed.
+
+Limits/next priority: viewing a later occurrence does not prove that it supports an extracted relation and does not persist the annotator's intended location. Complete the private repeated-quote browser/calibration cases, then decide with reviewers whether saved occurrence anchors are needed. Current source/reference rights, B01–B14/M01–M04 and pilot approval remain open. No patient data, credentials or database is published; descriptive A/B agreement is not model accuracy.
+
 ## 2026-12-26 — screen knowledge-augmentation evidence before changing extraction
 
 Baseline inspected: main `3c7f979f2bb38fbdfe741ea27f0c64b941ddc036`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, prior research, offline evaluation limits and adapter provenance were reread. An isolated copy was byte-verified against the pinned text blobs; existing work/data were preserved.

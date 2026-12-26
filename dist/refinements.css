@@ -20,3 +20,5 @@ svg{width:20px;height:20px;flex-shrink:0}
 .provenance-card{margin:20px 0}.provenance-card summary{cursor:pointer;font-weight:600}.provenance-card details>p{margin:15px 0;font-size:.8rem;color:var(--muted)}.provenance-card .definition-list{margin:20px 0}.provenance-card strong,.provenance-card td{overflow-wrap:anywhere;min-width:0}.provenance-card td{white-space:pre-wrap}.provenance-card h3{margin-top:24px}@media(max-width:600px){.provenance-card .definition-list{grid-template-columns:1fr}.provenance-card .definition-list strong{margin-bottom:8px}}
 
 .evidence-context{padding:14px 20px;background:var(--amber);color:var(--ink);font-size:.8rem;line-height:1.5}.evidence-context:empty{display:none}
+
+.evidence-navigation{display:flex;gap:10px;flex-wrap:wrap;padding:0 20px 14px;background:var(--amber)}.evidence-navigation[hidden]{display:none}
