@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-26 — distinguish a successful metadata response from a current source-status check
+
+Baseline inspected: main `48eb07ea6263faa4ef3e4a580d011b5bf575cfa3`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, preceding results, pilot draft, source-check/search worksheets and acceptance tasks were reread. All 66 pinned text blobs were verified into an isolated copy, preserving earlier work/data.
+
+New primary-source detail: [Crossref's 29 May 2026 announcement](https://community.crossref.org/t/deprecating-retraction-watch-annotations-in-the-labs-api/15884) says Labs annotations remain but stop receiving new updates. [Current documentation](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/) distinguishes update-link direction and uneven coverage by notice type. Both were read on 26 December 2026. These are newly examined details for this project, not a newly enacted policy or a live metadata-service test.
+
+Bounded proposal: source-check draft 0.2 asks operators to retain the interface, direction and assertion source in existing register fields and treat a stale channel as inconclusive. README links the clarified scope. No runtime code, model, prompt/settings, schema, CSV columns or synthetic demo content changes are justified. No actual publication was checked, no metadata corpus downloaded and no network integration added. The procedure remains unapproved and unenforced; it cannot establish source reliability or search completeness.
+
+Validation: review the exact three-file documentation diff, whitespace, local Markdown targets and standalone-demo sync; run the existing Node suite locally and full Actions on a separate branch before an expected-SHA non-forced main update and Pages confirmation. Software checks do not validate the proposed human procedure. Existing browser/operator acceptance remains open; no unavailable-browser attempt is repeated.
+
+Next priority: agree permitted source-status services and evidence retention with the pilot team, then apply the procedure to an authorized calibration set alongside independent reference decisions. Current B01–B14/M01–M04, institutional protocol approval and actual model interoperability remain unestablished. MedGemma remains unconfigured and unvalidated; descriptive agreement is not model accuracy.
+
 ## 2026-12-26 — reject ambiguous numeric tokens and parser-depth failures in offline evaluation inputs
 
 Baseline inspected: main `13497f74cb3c8bb07dc0595c761a8e7a98a6f53e`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, preceding findings, evaluation instructions, shared reader and the three CLI entry points were reread. All 66 pinned text blobs were byte-verified into a new isolated copy, preserving earlier work and data.

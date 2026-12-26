@@ -2,7 +2,7 @@
 
 [SEARCH_RECORD.md](SEARCH_RECORD.md) is a proposed blank, private-copy worksheet for recording exact literature queries, platform translations, retrieval/export counts and corpus-selection decisions. It also distinguishes publication dates from record-creation dates and records failed attempts separately from the last successful coverage. It is separate from per-publication checks; no pilot corpus search or search-completeness validation has been performed.
 
-[SOURCE_CHECKS.md](SOURCE_CHECKS.md) supplies a proposed manual source-status procedure, a blank CSV register and explicitly fictional examples. It records provider-specific checks without interpreting an absent update as proof of reliability. It is not an automatic retraction check or an application import format.
+[SOURCE_CHECKS.md](SOURCE_CHECKS.md) supplies a proposed manual source-status procedure, a blank CSV register and explicitly fictional examples. Draft 0.2 distinguishes service freshness, update-link direction and notice-type coverage when checking Crossref metadata. It records provider-specific checks without interpreting an absent update as proof of reliability. It is not an automatic retraction check or an application import format.
 
 [PILOT_PROTOCOL.md](PILOT_PROTOCOL.md) is a Serbian-language draft for departmental discussion: proposed category rules, synthetic calibration examples, independent annotation/adjudication, unresolved-record handling and decisions required before non-synthetic data collection. Draft 0.4 includes a proposed private change/deviation record, linking study versions, timing, prior exposure to results and affected records. It is not an approved faculty protocol or a regulatory reporting specification.
 

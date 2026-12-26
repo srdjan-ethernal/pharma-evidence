@@ -1,6 +1,6 @@
 # Evidencija provere bibliografskog izvora
 
-Predlog ručnog postupka, verzija 0.1, 25.12.2026. Nije odobren institucionalni postupak. Dopunjuje [PILOT_PROTOCOL.md](PILOT_PROTOCOL.md); ne uvodi automatsko proveravanje radova u aplikaciji.
+Predlog ručnog postupka, verzija 0.2, 26.12.2026. Nije odobren institucionalni postupak. Dopunjuje [PILOT_PROTOCOL.md](PILOT_PROTOCOL.md); ne uvodi automatsko proveravanje radova u aplikaciji.
 
 ## Novi nalazi iz primarnih izvora
 
@@ -47,6 +47,16 @@ Sva polja su ručno uneta i nepotvrđena dok ih odgovorno lice ne pregleda. Praz
 | `supersedes_record_id` | Prethodni pokušaj za isti servis/verziju, ako ovaj red predstavlja ponovnu proveru. |
 
 ## Kontrola pre korišćenja u pilotu
+
+### Crossref: verzija servisa, smer veze i pokrivenost
+
+Detalji provereni 26.12.2026: [Crossref obaveštenje od 29.05.2026.](https://community.crossref.org/t/deprecating-retraction-watch-annotations-in-the-labs-api/15884) navodi da stare anotacije ostaju u Labs API-ju, ali se nove Crossmark/Retraction Watch izmene više ne šalju tom endpoint-u. Za proveru DOI-ja upućuje na produkcioni REST API; preuzimanje CSV-a je zaseban put. Uspešan odgovor starog servisa zato ne dokazuje ažurnost provere.
+
+[Aktuelna dokumentacija](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/) razlikuje `updated-by` na originalnom radu od `update-to` na zapisu obaveštenja. Polje `source` razlikuje `publisher` i `retraction-watch`. Navodi i slabiju obuhvatnost ispravki/izraza zabrinutosti nego povlačenja. To nisu garancije potpune pokrivenosti ili potvrde sadržaja.
+
+**Predlog postupka:** u postojećem `provider`/`reason` zabeležiti interfejs/endpoint, smer veze, izvor tvrdnje i granice pokrivenosti; `checked_at_utc` ostaje vreme stvarnog pokušaja. Datum obaveštenja nije vreme naše provere. Zastareo kanal označiti `inconclusive` uz razlog i ponoviti proveru odobrenim putem; ne prepisivati stari red. Odsustvo ispravke ili izraza zabrinutosti ne pretvarati u potvrdu pouzdanosti. Obaveštenje pročitati pre procene uticaja na citirani deo.
+
+Ovo je dopuna ručnog nacrta, bez novih CSV kolona, mrežnih poziva ili migracije podataka. Nije izvršen DOI upit, preuzet skup metapodataka niti utvrđen status stvarnog rada. Tim tek treba da odobri servise i pravila provere.
 
 ### Obaveštenje tipa ispravke može zahvatiti povučeni deo
 
