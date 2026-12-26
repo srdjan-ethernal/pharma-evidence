@@ -1,10 +1,51 @@
-import sqlite3, tempfile, unittest
+import secrets, sqlite3, subprocess, sys, tempfile, unittest
 from contextlib import closing
 from pathlib import Path
 from db_backup import backup_database, main
 from server import Store
+from auth import Accounts, AuthError, ROLES
 
 class DatabaseBackupTests(unittest.TestCase):
+    def test_cli_snapshot_preserves_accounts_and_old_sessions_until_private_recovery_rotation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source=Path(tmp)/'source.sqlite3';output=Path(tmp)/'recovery.sqlite3'
+            store=Store(source);recovered=None
+            try:
+                accounts=Accounts(store,clock=lambda:1000.0)
+                passwords={role:secrets.token_urlsafe(32) for role in ROLES}
+                users={role:accounts.create_user('fixture-'+str(i),'Fictional '+role,role,passwords[role]) for i,role in enumerate(ROLES)}
+                sessions={role:accounts.login(user['username'],passwords[role]) for role,user in users.items()}
+                doc=store.create({'title':'Fictional recovery fixture','text':'Entirely fictional laboratory source for an isolated recovery check.'})
+                store.update(doc['id'],{**doc,'notes':'Fictional retained revision'})
+                tables=('documents','revisions','audit','auth_users','auth_sessions')
+                before={table:store.db.execute('SELECT * FROM '+table+' ORDER BY rowid').fetchall() for table in tables}
+                command=[sys.executable,str(Path(__file__).with_name('db_backup.py')),'--source',str(source),'--output',str(output)]
+                result=subprocess.run(command,capture_output=True,text=True,timeout=40)
+                self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+                for secret in list(passwords.values())+[s[k] for s in sessions.values() for k in ('token','csrf')]:
+                    self.assertNotIn(secret,result.stdout+result.stderr)
+                # These changes happen after the snapshot and cannot be in it.
+                for session in sessions.values():accounts.logout(session['token'])
+                accounts.disable(users['reviewer-a']['username'])
+                for session in sessions.values():self.assertIsNone(accounts.session(session['token']))
+                recovered=Store(output)
+                for table,rows in before.items():
+                    self.assertEqual(recovered.db.execute('SELECT * FROM '+table+' ORDER BY rowid').fetchall(),rows)
+                restored_accounts=Accounts(recovered,clock=lambda:1001.0)
+                for role,user in users.items():
+                    old=restored_accounts.session(sessions[role]['token'])
+                    self.assertEqual(old['user']['id'],user['id']);self.assertEqual(old['user']['role'],role)
+                    replacement=secrets.token_urlsafe(32)
+                    restored_accounts.set_password(user['username'],replacement)
+                    self.assertIsNone(restored_accounts.session(sessions[role]['token']))
+                    with self.assertRaises(AuthError):restored_accounts.login(user['username'],passwords[role])
+                    fresh=restored_accounts.login(user['username'],replacement)
+                    self.assertEqual(fresh['user']['id'],user['id']);self.assertEqual(fresh['user']['role'],role)
+                self.assertFalse(next(u for u in accounts.list_users() if u['role']=='reviewer-a')['active'])
+            finally:
+                if recovered is not None:recovered.close()
+                store.close()
+
     def test_roundtrip_preserves_documents_revisions_and_audit_without_additive_import(self):
         with tempfile.TemporaryDirectory() as tmp:
             source=Path(tmp)/'source.sqlite3';output=Path(tmp)/'copy.sqlite3'

@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-26 — synthetic recovery evidence for account/session rollback
+
+Baseline inspected: main `2bbaa177d2be80c242d6c1967d7472ad587e1bce`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous findings, backup tests and account/management code were reread. A fresh source copy was byte-verified against the pinned Git tree; prior databases/work were preserved.
+
+Primary technical guidance checked on 2026-12-26: [OWASP Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html), Session Expiration/Logout and Reauthentication After Risk Events, requires server-side invalidation and discusses credential-change reauthentication. It does not certify this prototype or prescribe this project's database recovery procedure. The new project evidence below turns the previous snapshot-state warning into an executable regression rather than repeating the backup API finding.
+
+Added one isolated integration test: create four temporary role accounts and random in-memory credentials, invoke the actual backup CLI as a subprocess, reopen its temporary output using Store/Accounts, and compare all document/revision/audit/account/session rows. Logout and account disabling after the snapshot remain effective in the source but are absent from the recovered copy; old unexpired sessions are accepted there. Password rotation in the recovered fixture revokes the old sessions, rejects old passwords and retains IDs/roles for new logins. CLI output is checked for absence of the generated credentials/tokens/CSRF values. The temporary databases are closed/removed; no working database or real account is used.
+
+README records this bounded evidence and a proposed recovery step: reconcile account activation with current authorization, disable accounts that must remain disabled, renew credentials/sessions for authorized users and verify in isolation before exposure. Test success does not justify reactivating formerly disabled people. No runtime/authentication, backup, restore, browser, model or dependency behavior changed; no operational database was restored or exposed.
+
+Targeted and full local suites, demo sync, UTF-8/whitespace and relative links are checked before separate-branch CI, expected-SHA non-forced main update and Pages confirmation. These are synthetic component/CLI results using an artificial clock, not authenticated-browser or restored-server acceptance. No database, token, password or private evidence is published.
+
+Next priority: approved isolated operational recovery drill with independently retained authorization/retention records, then actual B01–B14 and M01–M04 in their authorized environments. Private corpus, annotation/reference decisions and MedGemma validation remain unresolved. Do not treat SQLite integrity or this regression as proof of institutional readiness.
+
 ## 2026-12-26 — local full-database snapshot before recovery acceptance
 
 Baseline inspected: main `b8e1d6216119d3040457a3fbc2b993b1872fc9af`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous results, acceptance worksheet and existing persistence/import code were reread. A separate current source copy was byte-verified against the pinned Git tree; prior data/work were preserved.
