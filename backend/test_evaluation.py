@@ -55,7 +55,7 @@ class EvaluationTests(unittest.TestCase):
 
     def test_doi_identity_preserves_distinct_suffixes_before_partition_grouping(self):
         from workspace import doi,duplicates
-        pairs=json.loads((Path(__file__).resolve().parents[1]/'tests/fixtures/doi-identity.synthetic.json').read_text())['pairs']
+        pairs=json.loads((Path(__file__).resolve().parents[1]/'tests/fixtures/doi-identity.synthetic.json').read_text(encoding='utf-8'))['pairs']
         for left,right,equal in pairs:
             with self.subTest(left=left,right=right):
                 self.assertTrue(doi(left));self.assertTrue(doi(right));self.assertEqual(doi(left)==doi(right),equal)
