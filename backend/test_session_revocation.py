@@ -1,4 +1,5 @@
-import secrets, subprocess, sys, tempfile, unittest
+import secrets, sqlite3, subprocess, sys, tempfile, unittest
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 from auth import Accounts, ROLES
@@ -10,7 +11,7 @@ class SessionRevocationTests(unittest.TestCase):
 
     def test_cli_revokes_every_role_and_duplicate_login_preserving_accounts_and_study_rows(self):
         with tempfile.TemporaryDirectory() as tmp:
-            path=Path(tmp)/'fictional.sqlite3';store=Store(path)
+            path=Path(tmp)/'fictional # č.sqlite3';store=Store(path)
             try:
                 accounts=Accounts(store);passwords={r:secrets.token_urlsafe(32) for r in ROLES}
                 users={r:accounts.create_user('fixture-'+str(i),'Fictional '+r,r,passwords[r]) for i,r in enumerate(ROLES)}
@@ -51,5 +52,28 @@ class SessionRevocationTests(unittest.TestCase):
                 self.assertNotEqual(self.command(path,'revoke-sessions').returncode,0)
                 self.assertEqual(store.audit(),audit)
             finally:store.close()
+
+    def test_incompatible_files_are_rejected_before_schema_or_content_changes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for kind in ('unrelated','no-accounts','wrong-columns','not-sqlite','empty-file'):
+                with self.subTest(kind=kind):
+                    path=Path(tmp)/(kind+'.sqlite3')
+                    if kind=='unrelated':
+                        with closing(sqlite3.connect(path)) as db:
+                            db.execute('CREATE TABLE unrelated(value TEXT)')
+                            db.execute('INSERT INTO unrelated VALUES (?)',('fictional sentinel',));db.commit()
+                    elif kind in ('no-accounts','wrong-columns'):
+                        store=Store(path)
+                        try:
+                            if kind=='wrong-columns':
+                                Accounts(store)
+                                store.db.execute('ALTER TABLE auth_sessions RENAME COLUMN csrf TO wrong_column');store.db.commit()
+                        finally:store.close()
+                    else:path.write_bytes(b'not a SQLite database' if kind=='not-sqlite' else b'')
+                    before=path.read_bytes()
+                    result=self.command(path,'revoke-sessions','--all')
+                    self.assertNotEqual(result.returncode,0)
+                    self.assertNotIn('Traceback',result.stderr)
+                    self.assertEqual(path.read_bytes(),before)
 
 if __name__=='__main__':unittest.main()

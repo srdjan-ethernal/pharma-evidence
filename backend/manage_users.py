@@ -1,5 +1,6 @@
 """Provision local pilot accounts without putting passwords in command history."""
 import argparse,getpass,sqlite3
+from contextlib import closing
 from pathlib import Path
 from auth import Accounts,ROLES
 from server import Store,ROOT
@@ -8,6 +9,21 @@ def read_password():
     first=getpass.getpass('Nova lozinka (15-128 znakova): ')
     if first!=getpass.getpass('Ponovi lozinku: '):raise ValueError('Lozinke se ne podudaraju.')
     return first
+
+def require_pilot_database(path):
+    """Read-only compatibility check before revocation can initialize Store."""
+    required={
+      'documents':{'id','payload'},'revisions':{'document_id','version','payload'},'audit':{'id','payload'},
+      'auth_users':{'id','username','display_name','role','password_hash','active'},
+      'auth_sessions':{'token_hash','user_id','csrf','created','last_seen'}}
+    with closing(sqlite3.connect(path.resolve(strict=True).as_uri()+'?mode=ro',uri=True)) as db:
+        tables={row[0] for row in db.execute("SELECT name FROM sqlite_schema WHERE type='table'")}
+        if not required.keys()<=tables:raise ValueError('Incompatible database')
+        for table,columns in required.items():
+            # Identifiers come only from the fixed schema above, never from input.
+            present={row[1] for row in db.execute('PRAGMA main.table_info('+table+')')}
+            if not columns<=present:raise ValueError('Incompatible columns')
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--db',type=Path,default=ROOT/'data'/'pharma-evidence.sqlite3')
@@ -19,7 +35,10 @@ def main():
     revoke=sub.add_parser('revoke-sessions',help='Revoke all saved sessions in this database')
     revoke.add_argument('--all',action='store_true',required=True,help='Explicitly select every saved session')
     args=parser.parse_args()
-    if args.command=='revoke-sessions' and not args.db.is_file():parser.error('Za opoziv sesija izaberi postojeću bazu sa --db PATH.')
+    if args.command=='revoke-sessions':
+        if not args.db.is_file():parser.error('Za opoziv sesija izaberi postojeću bazu sa --db PATH.')
+        try:require_pilot_database(args.db)
+        except (OSError,sqlite3.Error,ValueError):parser.error('Opoziv zahteva čitljivu bazu sa očekivanim Pharma Evidence tabelama i kolonama. Proveri --db PATH.')
     args.db.parent.mkdir(parents=True,exist_ok=True);store=Store(args.db)
     try:
         accounts=Accounts(store)

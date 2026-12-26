@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-26 — reject incompatible revocation targets before initialization
+
+Baseline inspected: main `af4be47b0b6eaf9cb6df14d14f287756b03e6b26`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous results, CLI and revocation tests were reread. An isolated source copy was byte-verified against the pinned Git tree; prior work/data were preserved.
+
+New reproduced project finding: the existing-file check still allowed Store/Accounts initialization on an unrelated or empty SQLite file. A new synthetic regression failed on all five baseline cases: unrelated database, app database without accounts, wrong account columns, non-SQLite file and empty file. Several cases returned success after schema initialization; non-SQLite input produced an uncontrolled traceback. No user database was tested or modified.
+
+Primary technical sources checked on 2026-12-26: [SQLite URI documentation](https://www.sqlite.org/uri.html) defines mode=ro; [PRAGMA table_info](https://www.sqlite.org/pragma.html#pragma_table_info) exposes column metadata and can also describe views. The fix therefore uses a read-only URI, restricts required objects to tables and checks fixed required column-name sets before opening the application Store. This is structural compatibility, not authenticating a database or guaranteeing a hostile filesystem boundary.
+
+Bounded change: preflight only the explicit revoke-sessions command, returning a controlled error for unreadable/incompatible inputs before schema setup. Other provisioning behavior, session deletion/audit transaction, model/prompt/adapter and static UI stay unchanged. The new test compares rejected fixture files byte-for-byte; the existing successful CLI regression now uses a path with spaces, a hash sign and non-ASCII text to exercise URI encoding. All fixtures are temporary and synthetic.
+
+Targeted/full suites, demo sync and Markdown checks are run locally before separate-branch CI, expected-SHA non-forced main update and Pages confirmation. No database, credentials or private material is published. No actual browser, service or operational recovery acceptance is claimed.
+
+Next priority: approved private recovery acceptance with a trusted stable path, stopped service and current account/credential reconciliation; B01–B14/M01–M04 and corpus/reference decisions remain open. The preflight cannot establish source rights, clinical data quality, scientific independence or MedGemma validity, and is not a general migration/integrity validator.
+
 ## 2026-12-26 — explicit local bulk session revocation for isolated recovery
 
 Baseline inspected: main `12f2e9de207baf1e0f7f3f22e52c6297d9faf9b9`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous recovery findings, account and management code were reread. A separate source copy was byte-verified against the pinned Git tree; existing work/data were preserved.
