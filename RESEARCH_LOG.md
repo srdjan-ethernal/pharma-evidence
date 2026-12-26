@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-26 — distinguish example-context robustness from fixed-request repeatability
+
+Baseline inspected: main `6d640ae28e89b7d7eae17bad7af1e08d77ddc54c`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, prior findings and evaluation limits were reread; all 66 pinned text blobs were verified into an isolated copy. Earlier work/data were preserved.
+
+Newly examined primary study: [Li et al. (2024), DOI 10.3389/fdsfr.2024.1379260](https://www.frontiersin.org/journals/drug-safety-and-regulation/articles/10.3389/fdsfr.2024.1379260/full), published 27 June 2024, methods/results/discussion read on 26 December 2026 from the publisher after PubMed access failed. The binary task concerns chlorine-safety abstracts, selected to be 200–300 words. Example and test sets are reported as non-overlapping. Its reproducibility measure compares predictions across differing example combinations; the authors also discuss consistently incorrect predictions and domain limits. This is not a new publication or a MedGemma experiment. No headline percentage is adopted.
+
+Project interpretation: agreement across changed example context is not the same experimental condition as replaying an identical recorded request; either can coexist with consistently wrong labels. These observations support keeping the existing selected-server repeatability checks separate from a future context/prompt-robustness experiment. They do not establish P/S/N/U validity, field extraction quality, representative sampling or independence of this pilot's expert references. The full-text methods examined here do not justify modifying the current prompt or deploying another model.
+
+Decision: preserve this source and its task boundaries only. No runtime, schema, model/prompt/settings, thresholds, reference material or synthetic demo change. No paper corpus, supplements or model weights were downloaded, and no inference, annotation study or new model-performance test was run. This is a targeted source reading, not a complete literature review or a completed publication-status audit.
+
+Validation is research-log-only diff review, UTF-8/whitespace, relative Markdown file targets and unchanged standalone-demo sync. Full separate-branch Actions must precede an expected-SHA non-forced main update and Pages confirmation; software CI cannot validate the paper or pilot design.
+
+Next priority: retain the private approved baseline and independent source/reference decisions before model evaluation. If example-context robustness is later studied, prerecord the changed factor and keep it distinct from fixed-input repeatability, using development material for configuration choices. Actual departmental calibration, authorized corpus, B01–B14/M01–M04 and model interoperability remain open; descriptive A/B agreement is not model accuracy.
+
 ## 2026-12-26 — separate outcome extraction from intensity and seriousness assessment
 
 Baseline inspected: main `0ffbd7cc06bf0b2bda35f13e503bc948a834a18a`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous results, protocol/calibration material, six-field schema and the proposed quality-page subset were reread. All 66 pinned text blobs were verified into an isolated copy, preserving earlier work/data.
