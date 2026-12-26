@@ -1,6 +1,6 @@
-import copy,json,tempfile,unittest
+import copy,json,subprocess,sys,tempfile,unittest
 from pathlib import Path
-from evaluation import freeze,verify,main,read_json
+from evaluation import freeze,verify,main,read_json,digest
 from server import Store
 
 class EvaluationTests(unittest.TestCase):
@@ -52,6 +52,55 @@ class EvaluationTests(unittest.TestCase):
         with self.assertRaises(ValueError):read_json(p)
         m=self.manifest();m['records'].append(copy.deepcopy(m['records'][0]))
         with self.assertRaises(ValueError):verify(self.backup,m)
+
+    def test_offline_reader_rejects_nonstandard_number_tokens_but_preserves_strings(self):
+        p=self.root/'input.json'
+        for token in ('NaN','Infinity','-Infinity'):
+            for raw in (token,'[0,{"probe":'+token+'}]','{"probe":{"nested":['+token+']}}'):
+                with self.subTest(token=token,raw=raw):
+                    p.write_text(raw,encoding='utf-8');before=p.read_bytes()
+                    with self.assertRaisesRegex(ValueError,'Nestandardni JSON broj'):read_json(p)
+                    self.assertEqual(p.read_bytes(),before)
+        control={'words':['NaN','Infinity','-Infinity'],'values':[None,True,False,0,-2,1.25,1e20],'text':'Fiktivni tekst: č ć 🧪'}
+        p.write_text(json.dumps(control,ensure_ascii=False),encoding='utf-8')
+        self.assertEqual(read_json(p),control)
+
+    def test_offline_reader_reports_parser_nesting_capacity_as_validation_error(self):
+        p=self.root/'nested.json';p.write_text('['*10000+'0'+']'*10000,encoding='utf-8');before=p.read_bytes()
+        with self.assertRaisesRegex(ValueError,'dubina'):read_json(p)
+        self.assertEqual(p.read_bytes(),before)
+
+    def test_offline_clis_reject_bad_json_in_every_input_before_writing(self):
+        manifest=self.manifest()
+        policy={'schemaVersion':1,'label':'fictional-parser-test','protocol':manifest['protocol'],'manifestSha256':digest(manifest),
+          'partitions':['test'],'positiveCategories':['P','S'],'minimumDecidedCoverage':1,'abstentions':'separate','missing':'separate'}
+        values={'workspace':self.backup,'assignments':self.assignments,'manifest':manifest,'predictions':self.backup,'policy':policy}
+        paths={key:self.root/(key+'.json') for key in values};output=self.root/'result.json'
+        scripts=Path(__file__).resolve().parent
+        commands=[('evaluation.py',['freeze','--protocol','fictional-parser-test'],{'workspace':'workspace','assignments':'assignments'},True),
+          ('evaluation.py',['verify'],{'workspace':'workspace','manifest':'manifest'},False),
+          ('prediction_matching.py',[],{'reference-workspace':'workspace','manifest':'manifest','predictions':'predictions'},True),
+          ('evaluation_policy.py',[],{'reference-workspace':'workspace','manifest':'manifest','predictions':'predictions','policy':'policy'},True)]
+        for script,initial,inputs,writes_output in commands:
+            args=[sys.executable,str(scripts/script),*initial]
+            for flag,key in inputs.items():args.extend(['--'+flag,str(paths[key])])
+            if writes_output:args.extend(['--output',str(output)])
+            for key in inputs.values():
+                for deep,error in ((False,'Nestandardni JSON broj'),(True,'dubina')):
+                    for existing in (False,True):
+                        with self.subTest(script=script,input=key,deep=deep,existing=existing):
+                            for name,value in values.items():paths[name].write_text(json.dumps(value),encoding='utf-8')
+                            raw='['*10000+'0'+']'*10000 if deep else '{"parserProbe":[NaN],'+json.dumps(values[key])[1:]
+                            paths[key].write_text(raw,encoding='utf-8')
+                            before={name:path.read_bytes() for name,path in paths.items()}
+                            if output.exists():output.unlink()
+                            if existing:output.write_bytes(b'EXISTING_FICTIONAL_OUTPUT')
+                            result=subprocess.run(args,capture_output=True,text=True,encoding='utf-8',timeout=10)
+                            self.assertEqual(result.returncode,1);self.assertEqual(result.stdout,'');self.assertIn(error,result.stderr)
+                            self.assertNotIn('Traceback',result.stderr);self.assertNotIn('PRIVATE_',result.stderr)
+                            self.assertEqual({name:path.read_bytes() for name,path in paths.items()},before)
+                            if existing:self.assertEqual(output.read_bytes(),b'EXISTING_FICTIONAL_OUTPUT')
+                            else:self.assertFalse(output.exists())
 
     def test_doi_identity_preserves_distinct_suffixes_before_partition_grouping(self):
         from workspace import doi,duplicates

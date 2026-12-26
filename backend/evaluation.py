@@ -80,10 +80,14 @@ def unique_object(pairs):
         result[key]=value
     return result
 
+def reject_constant(value):
+    raise ValueError('Nestandardni JSON broj nije dozvoljen.')
+
 def read_json(path):
     with Path(path).open('rb') as stream:raw=stream.read(8*1024*1024+1)
     if len(raw)>8*1024*1024:raise ValueError('Datoteka prelazi 8 MB.')
-    return json.loads(raw,object_pairs_hook=unique_object)
+    try:return json.loads(raw,object_pairs_hook=unique_object,parse_constant=reject_constant)
+    except RecursionError as error:raise ValueError('JSON dubina prelazi kapacitet parsera.') from error
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__);sub=parser.add_subparsers(dest='command',required=True)

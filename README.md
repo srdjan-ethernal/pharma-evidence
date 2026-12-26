@@ -12,6 +12,8 @@ To rehearse the complete evaluation command-line workflow with fictional data an
 
 Offline evaluation preparation is now available through [the corpus-manifest tool](EVALUATION.md). It checks explicit partitions and account-bound current category references before any model-performance scoring. The app version and browser demonstration remain 0.6; no real model evaluation is bundled.
 
+The offline freeze/verify, matching and policy-report tools now reject nonstandard JSON number tokens and report parser nesting-capacity failures as controlled input errors before writing output. This complements their existing duplicate-key and 8 MB checks; it does not establish annotation quality or model performance. See [input handling and compatibility limits](EVALUATION.md#json-input-handling-across-the-offline-tools).
+
 Research prototype for evidence-linked pharmacovigilance literature review. It is not clinically validated or a production pharmacovigilance system. All five bundled examples are fictional, including their descriptions of medicines and events. They are not publications, patient reports, or medical evidence.
 
 ## Open the demo immediately
