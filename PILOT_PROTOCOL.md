@@ -62,6 +62,8 @@ Ovi kratki primeri ne određuju sami P/S/N/U odluku celog dokumenta. U kalibraci
 
 Pre bilo kakvog budućeg field-level ocenjivanja tim mora nezavisno usvojiti granice odlomaka i pravila povezivanja. Ovi primeri ne stvaraju nezavisne field/span reference, ne dodaju automatsku proveru odnosa i ne menjaju postojeći kategorički pilot.
 
+Dodatni [list za kalibraciju citata](CITATION_CALIBRATION.md) ima pet izmišljenih primera i zaseban predloženi ključ za koordinatora. Samostalne odgovore sačuvati pre diskusije; primeri su javni, namenjeni obuci, bez usvojenog praga prolaznosti i bez statusa nezavisnih referentnih oznaka. Vežba još nije sprovedena.
+
 ## 5. Korpus i poreklo izvora
 
 Za trag od bibliografske pretrage do odabranog korpusa koristiti predlog [SEARCH_RECORD.md](SEARCH_RECORD.md): puni upit i prevod platforme, vreme, filteri, obuhvat izvoza, pravilo uzorkovanja i veza sa lokalnim dokumentima/razlozima isključenja. To je nepopunjen ručni obrazac za privatnu kopiju; strategija nije odobrena niti je sprovedena pretraga pilot-korpusa. Provera pojedinačnih odabranih radova ne potvrđuje potpunost pretrage.

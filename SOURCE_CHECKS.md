@@ -48,6 +48,12 @@ Sva polja su ručno uneta i nepotvrđena dok ih odgovorno lice ne pregleda. Praz
 
 ## Kontrola pre korišćenja u pilotu
 
+### Obaveštenje tipa ispravke može zahvatiti povučeni deo
+
+Dodatni nalaz proveren 26.12.2026: NLM-ova [aktuelna politika, Errata](https://www.nlm.nih.gov/bsd/policy/errata.html) uključuje delimična povlačenja u ispravke. [Bilten od 29.09.2016.](https://www.nlm.nih.gov/pubs/techbull/so16/so16_partial_retractions_pol_change.html) opisuje da se od oktobra 2016. za njih koriste veze ka ispravci umesto posebnih oznaka povlačenja. Ovo je ranija politika ponovo proverena danas, nije nova promena NLM-a.
+
+Praktičan predlog: ne proveravati samo oznaku povučenog rada. Pročitati svako relevantno obaveštenje i utvrditi da li zahvata baš citirani pasus/tabelu. `correction` u registru opisuje vrstu obaveštenja; ne znači „bez uticaja”, niti automatsko isključenje celog rada. Ako je pouzdanost korišćenog dela sporna, predlog je `hold` uz konkretan razlog, verziju i dokaz do stručne odluke. Primer C05 u [sintetičkoj vežbi](CITATION_CALIBRATION.md) razrađuje ovu razliku bez stvarne publikacije ili sprovedene provere.
+
 ### Doslednost brojčanih tvrdnji
 
 Pre korišćenja rezultata spoljne studije, uporediti internet sažetak, sažetke na različitim jezicima i odgovarajuću tabelu/metod u dostupnom punom tekstu. Zabeležiti tačnu stranicu, konfiguraciju, skup podataka, imenilac i verziju izvora. Razlika u metrikama nije automatski ispravka, povlačenje ili dokaz pogrešnog istraživanja. Ako nije razjašnjena, predlog je `check_status=inconclusive`, `decision=hold`, uz opis konkretne razlike i privatni dokaz; bibliografski identitet može i dalje biti `matched`. Ne birati povoljniju vrednost niti praviti novu tvrdnju o tačnosti iz neusaglašenog izvora. Ova preporuka ne uvodi automatski validator.

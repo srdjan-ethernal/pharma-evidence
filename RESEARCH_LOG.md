@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-26 — synthetic citation/context calibration and partial-retraction notices
+
+Baseline inspected: main `5bcde8ab4a330fb5a37218cc57cd573f08dc4ae5`, successful branch/main CI and Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, prior results, pilot protocol, evaluation limits and source-check guidance were reread. A new isolated copy was byte-verified against all current text blobs, preserving previous work/data.
+
+New primary-source detail, checked 2026-12-26: NLM's [current Errata policy](https://www.nlm.nih.gov/bsd/policy/errata.html) groups partial retractions with errata; the [29 September 2016 bulletin](https://www.nlm.nih.gov/pubs/techbull/so16/so16_partial_retractions_pol_change.html) explains the change to erratum links without the separate retraction labels from October 2016. This is newly examined detail for this project, not a newly enacted policy. Absence of a retracted-article label cannot resolve whether a cited part has been withdrawn. Not every erratum is a partial retraction, and no real publication's status was adjudicated here.
+
+Selected bounded improvement: implement the previous iteration's proposed training step as a public synthetic worksheet and separate proposed coordinator key. Five cases distinguish repeated quote location/person, negation/time, unique but unsupported association, unavailable text and an erratum withdrawing a fictional cited table. The proposed workflow preserves independent initial answers before discussion and separates literal presence, meaning and source-version status. No scientific readiness threshold is invented. Source-check guidance, README and the draft protocol link this material.
+
+Verified facts are the NLM documentation and current software's first-match behavior. Reviewer readiness, improved annotation quality and any need for persisted occurrence anchors remain untested hypotheses. The coordinator key is an authored proposal, not an approved expert reference. Public access to both files does not enforce blinding; training examples must not be counted as an independent model test set. Neither the exercise nor browser acceptance has been executed.
+
+Local validation passed: five source/quote occurrence counts (2, 2, 1, 0, 1), relative Markdown file targets, whitespace, standalone generation sync and all 50 existing Node tests. Six documentation files are the complete change set. Full GitHub Actions on a separate branch and review must precede a non-forced expected-SHA main update and Pages confirmation. No runtime code, schema, model/prompt/settings, dependencies or bundled demo contents change; no private responses, database or credentials are published.
+
+Next priority: the study team should conduct and record the private calibration discussion, approve context/version rules and decide whether occurrence anchors are necessary. Actual browser B01–B14/model-service M01–M04, private recovery acceptance and authorized corpus/independent references remain open. No MedGemma connection, clinical validation or model-accuracy claim is made.
+
 ## 2026-12-26 — expose ambiguous citation navigation during expert review
 
 Baseline inspected: main `c386027f706aa8e550e174a78b6af8289872b580`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, prior results, pilot protocol, review UI, test harness and workflows were reread. A new isolated source copy was byte-verified against the pinned Git tree; earlier work/data were preserved.

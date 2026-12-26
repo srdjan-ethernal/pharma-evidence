@@ -55,6 +55,8 @@ A successful PDF import does not establish complete or faithful extraction. Tabl
 
 Citation navigation reports how many exact occurrences exist in the saved text (including overlapping matches) and highlights the first. A repeated quote can belong to a different person or context: check the full source, or attach a longer sufficiently specific passage. The count is a display aid, not semantic validation or a saved occurrence selector; existing annotations store the quote text only. Missing quotes are explicitly reported.
 
+The [synthetic citation/context calibration worksheet](CITATION_CALIBRATION.md) and separate proposed coordinator key support discussion before the pilot. Five fictional cases cover repeated quotations, negation, unsupported relationships, missing source text and an update affecting a cited table. No reviewer exercise has been run; these public teaching examples are not independent evaluation references.
+
 Actual papers may be added by pasting text or loading TXT/MD/PDF when the appropriate processing rights exist. Newly uploaded documents are never given fabricated AI annotations. Without a configured model, review and annotation are manual.
 
 ## Connect MedGemma
