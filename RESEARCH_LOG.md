@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-26 — MedGemma terminology retrieval is a separate evaluation task
+
+Baseline inspected: main `4dedfeb376190011d761eb0b585723d2fc88a7f0`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the current tree. README, previous findings and current pilot boundaries were reread. A fresh isolated source copy was byte-verified against the pinned Git tree; prior work/data were preserved.
+
+New primary evidence checked on 2026-12-26: [Wada et al., BioHealth Informatics, DOI 10.67261/bhi.oa.2026-0005](https://www.jstage.jst.go.jp/article/bhi/1/1/1_oa.2026-0005/_html/-char/en), available 2026-09-17. Methods define Japanese call-center query generation for MedDRA/J LLT retrieval, comparing MedGemma 4B/27B with adapted/distilled models. Routine codes supplied references; span references were unavailable. Discussion/Conclusion distinguish rank quality from top-20 recall: the distilled model retained nDCG performance under the study's criterion but lost recall, particularly for special situations. Data/weights have access restrictions; single-institution generalizability is unresolved. No study performance number is transferred to this platform.
+
+Project interpretation: this supports treating an eventual terminology-search assistant as a separate product task, not evidence for P/S/N/U screening, six-field citation extraction, Serbian-language validity or MedGemma 2 compatibility. A coding benchmark would need authorized terminology/version, independent reference codes, a fixed retriever and separately specified ranking/coverage and expert-review endpoints. A code label cannot substitute for a field/span reference. These are proposed study requirements, not implemented features or an approved departmental plan.
+
+Decision: no justified runtime, prompt, sampling, dependency, model-selection or scorer change. Keep the current pilot focused on source-faithful document review and category references; do not add distillation, a retriever or licensed terminology from this paper alone. No restricted dataset/weights were fetched, no authors contacted and no model/coding experiment run. A separate candidate medRxiv full-text route was inaccessible, so its search snippets were not treated as substantive evidence.
+
+Only this log changed. Local verification covers UTF-8, whitespace, relative links and unchanged demo build. Existing full CI must pass on a separate branch before expected-SHA, non-forced main update and Pages confirmation; no new local runtime tests or browser/model acceptance is claimed.
+
+Next priority: agree the private corpus, source-fidelity responsibilities and independent field-reference design, then selected-server M01–M04 and account-browser B01–B14. Revisit terminology support only after explicit scope, licensing and outcome decisions. Descriptive reviewer agreement remains distinct from model accuracy.
+
 ## 2026-12-26 — controlled rejection of model JSON parser-depth failures
 
 Baseline inspected: main `d5ccdf854088bb948203c2631f1d5625ad629506`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous results, model decoder and contract tests were reread. A fresh source copy was byte-verified against the pinned Git tree, preserving previous work/data.
