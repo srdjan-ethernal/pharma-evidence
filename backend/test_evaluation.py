@@ -53,6 +53,43 @@ class EvaluationTests(unittest.TestCase):
         m=self.manifest();m['records'].append(copy.deepcopy(m['records'][0]))
         with self.assertRaises(ValueError):verify(self.backup,m)
 
+    def test_manifest_verification_preserves_scalar_types_but_ignores_object_key_order(self):
+        m=self.manifest()
+        changes=[('schemaVersion',lambda x,v:x.update(schemaVersion=v),(True,1.0)),
+          ('count-one',lambda x,v:x['counts'].update(test=v),(True,1.0)),
+          ('count-zero',lambda x,v:x['counts'].update(development=v),(False,0.0)),
+          ('synthetic',lambda x,v:x['records'][0].update(synthetic=v),(0,0.0)),
+          ('round',lambda x,v:x['records'][0]['reference'].update(round=v),(True,1.0))]
+        for name,mutate,values in changes:
+            for value in values:
+                with self.subTest(field=name,value=value):
+                    altered=copy.deepcopy(m);mutate(altered,value)
+                    with self.assertRaises(ValueError):verify(self.backup,altered)
+        def reorder(value):
+            if isinstance(value,dict):return {k:reorder(v) for k,v in reversed(list(value.items()))}
+            if isinstance(value,list):return [reorder(v) for v in value]
+            return value
+        p=self.root/'reordered.json';p.write_text(json.dumps(reorder(m),indent=4),encoding='utf-8')
+        self.assertEqual(verify(self.backup,read_json(p)),m['counts'])
+
+    def test_verify_match_and_policy_clis_reject_type_changed_manifest_before_output(self):
+        m=self.manifest();m['records'][0]['reference']['round']=True
+        policy={'schemaVersion':1,'label':'fictional-type-test','protocol':m['protocol'],'manifestSha256':digest(m),
+          'partitions':['test'],'positiveCategories':['P','S'],'minimumDecidedCoverage':1,'abstentions':'separate','missing':'separate'}
+        workspace=self.root/'workspace.json';manifest=self.root/'manifest.json';policy_path=self.root/'policy.json';output=self.root/'report.json'
+        for p,value in ((workspace,self.backup),(manifest,m),(policy_path,policy)):p.write_text(json.dumps(value),encoding='utf-8')
+        before={p:p.read_bytes() for p in (workspace,manifest,policy_path)}
+        commands=[('evaluation.py',['verify','--workspace',str(workspace),'--manifest',str(manifest)]),
+          ('prediction_matching.py',['--reference-workspace',str(workspace),'--manifest',str(manifest),'--predictions',str(workspace),'--output',str(output)]),
+          ('evaluation_policy.py',['--reference-workspace',str(workspace),'--manifest',str(manifest),'--predictions',str(workspace),'--policy',str(policy_path),'--output',str(output)])]
+        for script,args in commands:
+            with self.subTest(script=script):
+                if output.exists():output.unlink()
+                result=subprocess.run([sys.executable,str(Path(__file__).resolve().parent/script),*args],capture_output=True,text=True,timeout=10)
+                self.assertEqual(result.returncode,1);self.assertEqual(result.stdout,'');self.assertNotIn('Traceback',result.stderr)
+                self.assertNotIn('PRIVATE_',result.stderr);self.assertFalse(output.exists())
+                self.assertEqual({p:p.read_bytes() for p in before},before)
+
     def test_offline_reader_rejects_nonstandard_number_tokens_but_preserves_strings(self):
         p=self.root/'input.json'
         for token in ('NaN','Infinity','-Infinity'):

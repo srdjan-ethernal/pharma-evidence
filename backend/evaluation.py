@@ -64,13 +64,14 @@ def freeze(backup,assignments,protocol,allow_synthetic=False,at=None):
       'allowSynthetic':bool(allow_synthetic),'counts':{p:sum(r['partition']==p for r in records) for p in PARTITIONS},'records':records}
 
 def verify(backup,manifest):
-    if not isinstance(manifest,dict) or manifest.get('schemaVersion')!=1 or manifest.get('kind')!='pharma-evidence-category-corpus' or type(manifest.get('allowSynthetic')) is not bool:raise ValueError('Nepodrzan manifest.')
+    if not isinstance(manifest,dict) or type(manifest.get('schemaVersion')) is not int or manifest['schemaVersion']!=1 or manifest.get('kind')!='pharma-evidence-category-corpus' or type(manifest.get('allowSynthetic')) is not bool:raise ValueError('Nepodrzan manifest.')
     records=manifest.get('records')
     if not isinstance(records,list) or not records or any(not isinstance(r,dict) or not isinstance(r.get('id'),str) or not isinstance(r.get('partition'),str) for r in records):raise ValueError('Neispravni zapisi manifesta.')
     assignments={r['id']:r['partition'] for r in records}
     if len(assignments)!=len(records):raise ValueError('Ponovljen ID u manifestu.')
     rebuilt=freeze(backup,assignments,manifest.get('protocol'),manifest['allowSynthetic'],manifest.get('createdAt'))
-    if rebuilt!=manifest:raise ValueError('Kopija ili manifest su promenjeni: proveri tekst, poreklo, reference, podelu i metapodatke.')
+    # Python container equality treats True == 1 == 1.0; frozen JSON scalars must retain their representation.
+    if digest(rebuilt)!=digest(manifest):raise ValueError('Kopija ili manifest su promenjeni: proveri tekst, poreklo, reference, podelu i metapodatke.')
     return rebuilt['counts']
 
 def unique_object(pairs):

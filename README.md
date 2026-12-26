@@ -14,6 +14,8 @@ Offline evaluation preparation is now available through [the corpus-manifest too
 
 The offline freeze/verify, matching and policy-report tools now reject nonstandard JSON number tokens and report parser nesting-capacity failures as controlled input errors before writing output. This complements their existing duplicate-key and 8 MB checks; it does not establish annotation quality or model performance. See [input handling and compatibility limits](EVALUATION.md#json-input-handling-across-the-offline-tools).
 
+Frozen manifest verification also preserves scalar distinctions: `true` cannot replace `1`, and integer metadata converted to `1.0` no longer passes as the original snapshot. Object-key order and formatting remain flexible. This strengthens artifact comparison without authenticating the exporter or validating the reference labels; existing app-generated manifests are unchanged.
+
 Research prototype for evidence-linked pharmacovigilance literature review. It is not clinically validated or a production pharmacovigilance system. All five bundled examples are fictional, including their descriptions of medicines and events. They are not publications, patient reports, or medical evidence.
 
 ## Open the demo immediately

@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-26 — preserve scalar distinctions when verifying frozen manifests
+
+Baseline inspected: main `c5ccfaeb48c049f943c5c8dfbcd665364189c492`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, preceding results and offline tools were reread. All 66 pinned text blobs were verified into an isolated copy, preserving previous work/data.
+
+New reproduced project gap: manifest comparison used Python container equality, which accepted boolean/numeric and integer/float substitutions in frozen metadata. Two new regression methods failed in 13 subcases on the baseline, including verify, matching and policy-report CLIs. This is separate from the earlier invalid-token parser issue: these inputs are valid JSON, but do not preserve the application's frozen artifact.
+
+Primary context checked 26 December 2026: [Python built-in types](https://docs.python.org/3/library/stdtypes.html#boolean-type-bool) documents numeric/boolean behavior, while [RFC 8259 section 3](https://www.rfc-editor.org/rfc/rfc8259.html#section-3) distinguishes booleans and numbers. Neither standard requires the project's additional distinction between integer metadata and decimal-number representations; retaining app-generated integer form is an engineering policy. No model capability or new scientific-performance finding is inferred.
+
+Bounded fix: require an actual integer schema version and compare rebuilt versus supplied manifests through the existing sorted-JSON digest. No digest format/algorithm, manifest schema/version, frozen reference/source contents, model/prompt/settings or browser assets change. Object-key order and whitespace remain flexible. Original app-generated artifacts still verify; externally type-converted artifacts may now fail and must be retained/reviewed rather than automatically repaired. This is not RFC 8785 canonicalization, a signature, immutability or identity attestation.
+
+Validation adds ten scalar substitutions, nested object-key-order/formatting compatibility, and subprocess checks that all three consumers refuse a changed manifest without output or input mutation. Fixtures are entirely fictional. Local targeted/full backend suites, Node tests, standalone sync, whitespace and Markdown targets are checked before separate-branch Actions, an expected-SHA non-forced main update and Pages confirmation. No actual MedGemma inference, publication screening, browser acceptance or clinical validation is performed.
+
+Next priority: agree source/reference provenance and the private pilot baseline with the study team; retain original manifests and recorded application commits. Authorized calibration material, independent expert labels, B01–B14/M01–M04 and actual model interoperability remain open. Descriptive A/B agreement is not model accuracy.
+
 ## 2026-12-26 — review executed query semantics before selecting the annotation corpus
 
 Baseline inspected: main `4859d3f9a0dae618ba2de589749cbfa775d0c412`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, prior findings and search worksheet were reread. All 66 pinned text blobs were verified into an isolated copy, preserving prior work and data. The preceding local rehearsal succeeded without source changes; it did not establish search quality or actual model/browser acceptance.
