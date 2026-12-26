@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-26 — local full-database snapshot before recovery acceptance
+
+Baseline inspected: main `b8e1d6216119d3040457a3fbc2b993b1872fc9af`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous results, acceptance worksheet and existing persistence/import code were reread. A separate current source copy was byte-verified against the pinned Git tree; prior data/work were preserved.
+
+New primary technical sources checked on 2026-12-26: [Python sqlite3.Connection.backup](https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.backup) supports copying while other clients access the database; [SQLite's backup documentation](https://www.sqlite.org/backup.html) explains consistent snapshots and that concurrent writes can restart copying. This addresses a specific operational gap: additive JSON import does not retain full revisions/audit/account history, and the Store uses WAL. No claim of a fixed snapshot-start timestamp or complete recovery follows.
+
+Added opt-in local `backend/db_backup.py`: existing read-only source, exclusive new output with private POSIX creation mode, standard SQLite backup API, progress budget and destination integrity check. Source/sidecar destinations and existing files are rejected. Failures are reported without dumping rows; a new partial output may remain. No automatic restore, database replacement, encryption, remote call or source-record mutation was added. README explains private storage, filesystem assumptions, partial files and recovery of old account/session state. Runtime/adapter and static UI versions remain unchanged.
+
+Four temporary-fixture tests cover preserved document/revision/audit rows, committed live-WAL data versus an uncommitted write, snapshot independence, invalid/missing input, path collisions/sidecars and an expired backup budget. No working user database, real account or patient material is read or backed up. Only code/tests/docs are candidates for publication; no generated database is included. Targeted and full suites plus demo sync are checked locally, followed by separate-branch CI before expected-SHA, non-forced main update and Pages confirmation.
+
+Limits/next priority: an integrity result does not establish application restore, source authenticity, data completeness at an agreed cutoff, access policy or clinical validity. Agree private storage/retention and an isolated recovery drill, including old-session handling, before departmental use. Browser B01–B14, model-service M01–M04 and private corpus/reference decisions remain open; do not substitute this utility test for their acceptance evidence.
+
 ## 2026-12-26 — calibrate mention versus drug-event relation
 
 Baseline inspected: main `c053a9a7eb6a19716986eef0bb70ce56fe7b2788`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, prior results and pilot protocol were reread. A fresh isolated source copy was byte-verified against the pinned Git tree; previous data/work were preserved.

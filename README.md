@@ -110,6 +110,20 @@ Literature can be filtered by category and status, searched and sorted by entry 
 
 This transfers current record snapshots; it is not a full SQLite/revision-history recovery tool. Use a separately managed database backup when historical revisions are required. Browser import writes the complete merged snapshot to localStorage before switching the displayed workspace; a storage failure leaves the displayed records unchanged. The local API uses a transaction for the whole import. Browser storage and multiple-tab editing still do not provide production multiuser concurrency or a trusted audit trail.
 
+## Local SQLite snapshot backup
+
+The separate local command preserves the database, including revision/audit history and any account/session tables, rather than using additive JSON import. Choose an existing trusted private directory and a new output filename. Example paths below are placeholders for your authorized local files:
+
+```text
+python backend/db_backup.py --source data/pharma-evidence.sqlite3 --output data/private-backups/pilot-001.sqlite3
+```
+
+The command opens an existing source with SQLite read-only mode, uses the standard-library SQLite backup API and checks the destination with `PRAGMA integrity_check`. Existing outputs, the source and its standard SQLite sidecar paths are rejected; directories are not created automatically. The backup loop has a 30-second progress-callback budget, not a hard OS-level deadline for all I/O/integrity checking. A failure returns a nonzero status and can retain a newly created incomplete file; inspect it and select a new destination after resolving the cause. Do not mistake such a file for a completed backup.
+
+**The output is unencrypted sensitive data.** It can contain source text, private assessments, password hashes and session/account state. Keep it outside public sharing, under approved storage, access, retention and backup controls. POSIX file creation requests mode 0600; this is not a Windows ACL or encryption policy. The tool assumes a trusted directory and does not defend against hostile path replacement, authenticate the source or attest scientific data quality.
+
+Automated tests reopen fictional snapshots and compare saved document/revision/audit rows, and exercise a live WAL connection with an uncommitted transaction. This is not a full departmental restore acceptance test. Before any operational recovery, verify the retained backup in an isolated private environment, account for its age and preserve the current database. Recovery can restore old credentials/session-revocation state; access/session handling must be reviewed before exposing the recovered instance. This tool never replaces a working database, starts a recovered server, encrypts data or uploads a backup. Pages remains a static synthetic demo.
+
 ## Build the standalone demo
 
 Run `python scripts/build_demo.py` after changing `dist/`. It creates both the root offline HTML and `docs/index.html` from the same source. `python scripts/build_demo.py --check` verifies that committed outputs match source. CI runs this check, the shipped HTML bootstrap test, workflow unit tests and local API/storage tests. No actual MedGemma performance is measured by these checks.
