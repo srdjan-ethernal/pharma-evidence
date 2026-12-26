@@ -1,6 +1,6 @@
 # Predlog protokola anotacije — Pharma Evidence
 
-Status: **NACRT ZA RAZMATRANJE, NIJE ODOBREN**. Verzija nacrta 0.2; datum 25.12.2026. Namenjen razgovoru sa departmanom za farmakologiju Medicinskog fakulteta u Novom Sadu. Ne predstavlja dogovor, učešće ili podršku fakulteta. Nema priloženih stvarnih publikacija ili podataka pacijenata.
+Status: **NACRT ZA RAZMATRANJE, NIJE ODOBREN**. Verzija nacrta 0.3; datum 26.12.2026. Namenjen razgovoru sa departmanom za farmakologiju Medicinskog fakulteta u Novom Sadu. Ne predstavlja dogovor, učešće ili podršku fakulteta. Nema priloženih stvarnih publikacija ili podataka pacijenata.
 
 ## 1. Odluka koju pilot treba da podrži
 
@@ -42,6 +42,23 @@ Svi primeri ispod su izmišljeni i predstavljaju predložene odluke, ne medicins
 | Isti pacijent opisan u drugoj publikaciji sa novim detaljima | Proceniti kategoriju, ručno povezati grupu | Novi dokument nije automatski novi pacijent; ne brisati ga bez traga. |
 
 Tim treba da doda sopstvene dozvoljene primere pre prihvatanja pravila. Sintetički primeri ne dokazuju reprezentativnost korpusa.
+
+### Dodatna kalibracija: pomen nije isto što i odnos
+
+[Henry i saradnici, n2c2, DOI 10.1093/jamia/ocz166](https://pubmed.ncbi.nlm.nih.gov/31584655/), rad iz 2020, sažetak proveren 26.12.2026, razdvaja izdvajanje pojmova, klasifikaciju odnosa i ceo tok obrade. Navodi posebne teškoće za događaje i razloge primene leka, uključujući potrebu za širim kontekstom. To nije MedGemma evaluacija niti dokaz za naše kategorije.
+
+**Predlog za obuku ocenjivača:** prvo utvrditi ko, koji lek i koji događaj se pominju; zatim zasebno pročitati šta autor tvrdi o njihovom odnosu, vremenu i negaciji. Proveravati citat sa dovoljnim okolnim kontekstom. Ne dopunjavati odnos farmakološkim znanjem koje nije u tekstu. Sledeći primeri su potpuno izmišljeni, sa izmišljenim oznakama lekova i događaja; nisu medicinske tvrdnje, referentni podaci niti dodatne aplikacione kategorije.
+
+| Izmišljeni tekst | Predlog kontrole tumačenja |
+| --- | --- |
+| „Lek A uveden je radi događaja X, koji je postojao pre terapije.” | Tekst opisuje razlog primene; samo prisustvo A i X ne opravdava označavanje X kao reakcije na A. |
+| „Autor sumnja da je događaj X povezan sa lekom A. Lek B je uveden radi ublažavanja X.” | Razlikovati autorovu sumnju za A–X od razloga primene B–X; ne preneti odnos sa A na B. Sumnja nije dokazana uzročnost. |
+| „Osoba 1 prima lek A. Događaj X opisan je kod osobe 2.” | Ne stvarati vezu A–X spajanjem različitih osoba. |
+| „Nije uočena pojava X tokom primene A; ranije je X zabeležen pre primene A.” | Sačuvati negaciju i vremenski kontekst; kratak citat samo sa nazivima nije dovoljan za tumačenje odnosa. |
+
+Ovi kratki primeri ne određuju sami P/S/N/U odluku celog dokumenta. U kalibracionom razgovoru zabeležiti izvorni odlomak, osobu, lek, događaj, autorovu tvrdnju o odnosu i razlog neslaganja. Ako je odnos nejasan, zabeležiti nejasnoću umesto izmišljanja veze. Za više osoba/lekova koristiti zasebne redove u privatnom radnom listu; aplikacija trenutno ima po jedno radno polje svake vrste i ne predstavlja potpun graf odnosa ili ICSR bazu.
+
+Pre bilo kakvog budućeg field-level ocenjivanja tim mora nezavisno usvojiti granice odlomaka i pravila povezivanja. Ovi primeri ne stvaraju nezavisne field/span reference, ne dodaju automatsku proveru odnosa i ne menjaju postojeći kategorički pilot.
 
 ## 5. Korpus i poreklo izvora
 

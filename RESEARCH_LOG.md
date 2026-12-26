@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-26 — calibrate mention versus drug-event relation
+
+Baseline inspected: main `c053a9a7eb6a19716986eef0bb70ce56fe7b2788`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, prior results and pilot protocol were reread. A fresh isolated source copy was byte-verified against the pinned Git tree; previous data/work were preserved.
+
+New-to-project primary reading on 2026-12-26: [Henry et al., JAMIA 2020, DOI 10.1093/jamia/ocz166](https://pubmed.ncbi.nlm.nih.gov/31584655/), organizer-authored n2c2 abstract. It separates concept extraction, relation classification and end-to-end evaluation, and identifies particular difficulty for ADEs and reasons where local context is insufficient. This is an established study, not a new 2026 publication or MedGemma result. PMC/publisher full-text routes were unavailable; detailed annotation rules, dataset examples and performance figures from search snippets were not adopted. No restricted corpus was downloaded.
+
+Practical improvement: draft protocol 0.3 adds four explicitly fictional calibration examples for indication versus suspected reaction, different drug roles for one event, separate people and negation/time. Reviewers are asked to retain context and distinguish author-stated relations from inferred causality. Proposed private calibration notes separate mentions from relations without adding application categories or claiming independent field/span references. The document-level category decision still needs the complete source and agreed scope. This makes an existing protocol concern reviewable without inventing an automated causal classifier.
+
+Only the protocol and this log changed. No runtime, prompt, model, dependency, scorer or benchmark change was justified. Local checks cover UTF-8, whitespace, relative links and unchanged demo synchronization. Existing full CI must pass on a separate branch before expected-SHA, non-forced main update and Pages confirmation; no new local runtime tests, real annotation, model inference or browser/service acceptance is claimed.
+
+Next priority: departmental review of these examples and independent field/span/linking rules on authorized material; a saved quote match alone cannot validate the relation. Private corpus/source-fidelity decisions, selected-server M01–M04 and account-browser B01–B14 remain open. Avoid treating a document-level P label as a patient count or confirmed drug-event relation.
+
 ## 2026-12-26 — MedGemma terminology retrieval is a separate evaluation task
 
 Baseline inspected: main `4dedfeb376190011d761eb0b585723d2fc88a7f0`, successful CI/Pages, no open issues/PRs or active workflow returned, and no AGENTS.md in the current tree. README, previous findings and current pilot boundaries were reread. A fresh isolated source copy was byte-verified against the pinned Git tree; prior work/data were preserved.
