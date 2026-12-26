@@ -1,5 +1,21 @@
 # Pharma Evidence research and development log
 
+## 2026-12-26 — expose ambiguous citation navigation during expert review
+
+Baseline inspected: main `c386027f706aa8e550e174a78b6af8289872b580`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, prior results, pilot protocol, review UI, test harness and workflows were reread. A new isolated source copy was byte-verified against the pinned Git tree; earlier work/data were preserved.
+
+New reproduced project finding: citation navigation used the first exact match without saying that the same quote could occur elsewhere. A fictional two-subject fixture demonstrates that the first highlighted passage may not be the annotator's intended context. Three new shipped-demo regressions failed on the baseline before the UI change. This is evidence about application behavior, not measured clinical error or model accuracy.
+
+Primary sources checked on 2026-12-26: [W3C Web Annotation Data Model, Text Quote Selector](https://www.w3.org/TR/annotation-model/#text-quote-selector) describes surrounding prefix/suffix text to distinguish repeated sequences and discusses multiple remaining matches. This project is not implementing that selector or claiming W3C conformance. Google's [current MedGemma model card](https://developers.google.com/health-ai-developer-foundations/medgemma/model-card) was rechecked: its Grounded Clinical QA evaluation uses an internal dataset. As continuing context, that vendor evaluation does not establish citation-location or pharmacovigilance extraction performance here; no vendor benchmark is reproduced or promoted as a new platform result.
+
+Bounded implementation: the expert-review source panel reports the number of exact occurrences, including overlaps, says that the first is highlighted, and asks for context/person review when there is ambiguity. A unique occurrence still asks for context review; a missing quote is explicit. Existing-click and manual-link/render paths are covered, with status updates, unchanged source/annotation data on navigation, no network access and escaped source HTML. The status region is empty/hidden without an active quote. README and the draft pilot protocol explain the limitation and the option to link a longer sufficiently specific passage.
+
+Local verification: all 50 Node tests and 78 Python tests passed, along with JavaScript syntax, standalone/Pages regeneration sync, changed-file whitespace and relative Markdown file-target checks. Separate-branch Actions verification and review are required before an expected-SHA, non-forced main update and Pages deployment confirmation. No database, credentials, private documents or patient data are included.
+
+Limits: this is an advisory display aid, not disambiguation, semantic entailment, a new approval gate or a persisted location. Quotes remain text only; the first occurrence is still highlighted. No schema, model, prompt, inference settings, source corpus or authored demo annotations changed. No real browser acceptance, real MedGemma inference or clinical validation was performed.
+
+Next priority: include repeated-quote/context examples in expert calibration and the approved private browser review, then decide with reviewers whether persisted occurrence anchors are needed before adding schema complexity. Approved private recovery acceptance, B01–B14/M01–M04 and corpus/independent reference decisions remain open. Descriptive A/B agreement is not model accuracy.
+
 ## 2026-12-26 — reject incompatible revocation targets before initialization
 
 Baseline inspected: main `af4be47b0b6eaf9cb6df14d14f287756b03e6b26`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous results, CLI and revocation tests were reread. An isolated source copy was byte-verified against the pinned Git tree; prior work/data were preserved.

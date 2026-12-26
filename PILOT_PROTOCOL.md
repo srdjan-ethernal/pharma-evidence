@@ -47,6 +47,8 @@ Tim treba da doda sopstvene dozvoljene primere pre prihvatanja pravila. Sinteti�
 
 [Henry i saradnici, n2c2, DOI 10.1093/jamia/ocz166](https://pubmed.ncbi.nlm.nih.gov/31584655/), rad iz 2020, sažetak proveren 26.12.2026, razdvaja izdvajanje pojmova, klasifikaciju odnosa i ceo tok obrade. Navodi posebne teškoće za događaje i razloge primene leka, uključujući potrebu za širim kontekstom. To nije MedGemma evaluacija niti dokaz za naše kategorije.
 
+**Ponovljeni citati u radnom prostoru:** klik na citat označava prvu pojavu i prikazuje broj tačnih pojavljivanja u sačuvanom tekstu (uključujući preklapanja). Ako ih ima više, proveriti ceo izvor, osobu i okolni kontekst; po potrebi povezati duži, dovoljno određen pasus. Oznaka prve pojave nije potvrda nameravanog mesta ili odnosa lek–događaj. Aplikacija čuva tekst citata, bez izbora konkretnog pojavljivanja. Ovo je pomoć pri pregledu, bez nove kriterijumske kategorije ili promene protokola odobravanja.
+
 **Predlog za obuku ocenjivača:** prvo utvrditi ko, koji lek i koji događaj se pominju; zatim zasebno pročitati šta autor tvrdi o njihovom odnosu, vremenu i negaciji. Proveravati citat sa dovoljnim okolnim kontekstom. Ne dopunjavati odnos farmakološkim znanjem koje nije u tekstu. Sledeći primeri su potpuno izmišljeni, sa izmišljenim oznakama lekova i događaja; nisu medicinske tvrdnje, referentni podaci niti dodatne aplikacione kategorije.
 
 | Izmišljeni tekst | Predlog kontrole tumačenja |
