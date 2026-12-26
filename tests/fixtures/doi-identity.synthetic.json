@@ -1,0 +1,41 @@
+{
+  "synthetic": true,
+  "note": "Synthetic placeholder strings for offline software tests; no registration status is asserted.",
+  "pairs": [
+    [
+      "10.1234/EXAMPLE",
+      "https://doi.org/10.1234/example",
+      true
+    ],
+    [
+      "DOI: 10.1234/AbC",
+      "http://dx.doi.org/10.1234/aBc",
+      true
+    ],
+    [
+      "10.1234/É",
+      "10.1234/é",
+      false
+    ],
+    [
+      "10.1234/Ａ",
+      "10.1234/A",
+      false
+    ],
+    [
+      "10.1234/é",
+      "10.1234/é",
+      false
+    ],
+    [
+      "10.1234/item.",
+      "10.1234/item",
+      false
+    ],
+    [
+      "10.1234/item;",
+      "10.1234/item,",
+      false
+    ]
+  ]
+}

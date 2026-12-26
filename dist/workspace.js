@@ -3,8 +3,9 @@ import {FIELD_DEFS, makeId} from './core.js';
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const normalize = value => String(value || '').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase();
 export function normalizeDoi(source) {
-  const value = normalize(source).replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/,'');
-  return /^10\.\d{4,9}\/\S+$/.test(value) ? value.replace(/[.,;]+$/,'') : '';
+  // DOI equivalence folds ASCII letters only; suffix code points remain intact.
+  const value = String(source || '').trim().replace(/[A-Z]/g,c=>c.toLowerCase()).replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/,'');
+  return /^10\.\d{4,9}\/\S+$/.test(value) ? value : '';
 }
 export function findDuplicates(docs, input) {
   const doi = normalizeDoi(input.source);

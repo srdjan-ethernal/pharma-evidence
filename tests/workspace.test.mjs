@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {makeDocument} from '../dist/core.js';
-import {prepareRestore,mergeRestoredWorkspace,findDuplicates,filterDocuments,nextOpenDocument} from '../dist/workspace.js';
+import {normalizeDoi,prepareRestore,mergeRestoredWorkspace,findDuplicates,filterDocuments,nextOpenDocument} from '../dist/workspace.js';
 const source='This fictional source describes a tablet in a laboratory experiment.';
 const doc=()=>makeDocument({title:'Original example',source:'10.1234/example',text:source});
 const backup=docs=>({schemaVersion:1,docs,audit:[{action:'forged.approval'}]});
@@ -55,4 +55,14 @@ test('shipped standalone HTML boots and renders new controls without external re
  await new Promise(resolve=>setImmediate(resolve));
  assert.match(element('#app').innerHTML,/Rezervne kopije/);assert.match(element('#app').innerHTML,/category-filter/);
  assert.equal(JSON.parse(memory.get('pharma-evidence-v1')).docs.length,5);
+});
+
+const doiPairs=JSON.parse(readFileSync(new URL('./fixtures/doi-identity.synthetic.json',import.meta.url),'utf8')).pairs;
+test('DOI comparison preserves non-ASCII code points and suffix punctuation',()=>{
+ for(const [left,right,equal] of doiPairs){
+  assert.ok(normalizeDoi(left));assert.ok(normalizeDoi(right));
+  assert.equal(normalizeDoi(left)===normalizeDoi(right),equal,JSON.stringify([left,right]));
+  const a={id:'a',source:left,title:'First fictional item',text:'First distinct source'};
+  assert.equal(findDuplicates([a],{id:'b',source:right,title:'Second fictional item',text:'Second distinct source'}).length,equal?1:0);
+ }
 });

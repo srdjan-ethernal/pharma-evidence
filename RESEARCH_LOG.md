@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-26 — preserve DOI identity during duplicate grouping
+
+Baseline inspected: main `20a77d5dc9848c8922dbc68aa0291345439174e9`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous results, evaluation requirements, grouping implementation and existing tests were reread. A new isolated copy was byte-verified against the current text blobs; prior work/data were preserved.
+
+New primary-source finding checked 2026-12-26: the [DOI Foundation September 2025 handbook, section 4.3.4](https://www.doi.info/doi-handbook/DOIHandbook_2025.pdf) defines equivalence without Unicode normalization, folding only ASCII letter case. New project regressions reproduced five false equivalences caused by NFKC, general lowercasing and suffix punctuation stripping. All tested identifiers are synthetic placeholder strings, with no registration checks, external resolution requests or claims about actual publications.
+
+Bounded change: browser/backend DOI keys now preserve non-ASCII code points and suffix punctuation while retaining supported presentation-wrapper removal and ASCII folding. Raw source strings, source digests, annotations and the separate text/title similarity rules are unchanged. Shared synthetic fixtures cover ASCII-equivalent wrappers, non-ASCII case differences, compatibility characters, composed/decomposed spellings and punctuation distinctions. Tests check browser suggestions, backend suggestions and cross-partition freeze rejection/acceptance with different source texts; a rebuilt manifest must verify.
+
+The new Node regression and five Python subcases failed before the fix. All 51 Node and 79 Python tests passed locally; standalone sync, syntax, changed-file whitespace and relative Markdown target checks passed. Local Node/targeted Python suites, full backend suite, syntax, standalone generation sync, whitespace and Markdown targets are checked before separate-branch Actions review, an expected-SHA non-forced main update and Pages confirmation. Only source/tests/docs and regenerated standalone HTML are published; no databases, tokens or private study material are used.
+
+Compatibility/limits: affected older groupings may no longer verify. Preserve old manifests, source snapshots and their code commit, reproduce old behavior in isolation, review identity/partition choices and obtain a separately approved new freeze when needed. Nothing is migrated or overwritten automatically. This is not a complete DOI grammar/URL decoder or registry check; bibliography punctuation requires manual review. Distinct DOI keys can still share a normalized-text group. No real corpus split, browser acceptance, MedGemma inference or clinical validation was performed.
+
+Next priority: agree the DOI/source-identity cleaning and related-publication grouping procedure before freezing an authorized corpus. Private expert calibration, actual B01–B14/M01–M04, recovery acceptance and independent reference decisions remain open; descriptive A/B agreement is not model accuracy.
+
 ## 2026-12-26 — synthetic citation/context calibration and partial-retraction notices
 
 Baseline inspected: main `5bcde8ab4a330fb5a37218cc57cd573f08dc4ae5`, successful branch/main CI and Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, prior results, pilot protocol, evaluation limits and source-check guidance were reread. A new isolated copy was byte-verified against all current text blobs, preserving previous work/data.

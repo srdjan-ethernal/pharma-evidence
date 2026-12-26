@@ -59,6 +59,8 @@ The [synthetic citation/context calibration worksheet](CITATION_CALIBRATION.md) 
 
 Actual papers may be added by pasting text or loading TXT/MD/PDF when the appropriate processing rights exist. Newly uploaded documents are never given fabricated AI annotations. Without a configured model, review and annotation are manual.
 
+DOI duplicate keys now fold ASCII letters only, preserving non-ASCII code points and suffix punctuation. Text/title similarity keeps its existing separate heuristic. Bibliographic punctuation must be reviewed rather than silently stripped from an identifier. This is a bounded comparison helper, not a full DOI/URL parser, registration lookup or source-quality check. See [evaluation compatibility notes](EVALUATION.md#doi-comparison-and-existing-manifests) before verifying older corpus manifests.
+
 ## Connect MedGemma
 
 The application does not download or host model weights. Run a licensed MedGemma checkpoint in a separately managed inference server exposing an OpenAI-compatible chat completions endpoint, then set:

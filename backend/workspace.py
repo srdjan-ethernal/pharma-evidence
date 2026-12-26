@@ -4,8 +4,10 @@ import datetime, json, re, unicodedata
 FIELDS=('drug','event','dose','onset','outcome','context')
 def normalized(value): return ' '.join(unicodedata.normalize('NFKC',value or '').split()).lower()
 def doi(source):
-    value=re.sub(r'^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)','',normalized(source))
-    return value.rstrip('.,;') if re.fullmatch(r'10\.\d{4,9}/\S+',value) else ''
+    # DOI equivalence folds ASCII letters only; suffix code points remain intact.
+    value=re.sub(r'[A-Z]',lambda match:match[0].lower(),(source or '').strip())
+    value=re.sub(r'^(?:https?://(?:dx\.)?doi\.org/|doi:\s*)','',value)
+    return value if re.fullmatch(r'10\.\d{4,9}/\S+',value) else ''
 def duplicates(docs, data):
     result=[];identifier=doi(data.get('source',''))
     for doc in docs:

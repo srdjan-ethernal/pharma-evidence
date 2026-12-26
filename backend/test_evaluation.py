@@ -53,4 +53,21 @@ class EvaluationTests(unittest.TestCase):
         m=self.manifest();m['records'].append(copy.deepcopy(m['records'][0]))
         with self.assertRaises(ValueError):verify(self.backup,m)
 
+    def test_doi_identity_preserves_distinct_suffixes_before_partition_grouping(self):
+        from workspace import doi,duplicates
+        pairs=json.loads((Path(__file__).resolve().parents[1]/'tests/fixtures/doi-identity.synthetic.json').read_text())['pairs']
+        for left,right,equal in pairs:
+            with self.subTest(left=left,right=right):
+                self.assertTrue(doi(left));self.assertTrue(doi(right));self.assertEqual(doi(left)==doi(right),equal)
+                a=copy.deepcopy(self.doc);a['source']=left
+                b=copy.deepcopy(self.doc);b.update(id='other',source=right,title='Second fictional item',text=self.doc['text']+' Another distinct narrative.')
+                self.assertEqual(len(duplicates([a],b)),int(equal))
+                backup={'schemaVersion':1,'docs':[a,b]};assignments={a['id']:'development',b['id']:'test'}
+                if equal:
+                    with self.assertRaisesRegex(ValueError,'particija'):freeze(backup,assignments,'identity-test')
+                else:
+                    manifest=freeze(backup,assignments,'identity-test')
+                    self.assertEqual(len({r['groupSha256'] for r in manifest['records']}),2)
+                    self.assertEqual(verify(backup,manifest)['test'],1)
+
 if __name__=='__main__':unittest.main(verbosity=2)
