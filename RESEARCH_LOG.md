@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-26 — explicit local bulk session revocation for isolated recovery
+
+Baseline inspected: main `12f2e9de207baf1e0f7f3f22e52c6297d9faf9b9`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous recovery findings, account and management code were reread. A separate source copy was byte-verified against the pinned Git tree; existing work/data were preserved.
+
+Primary guidance rechecked on 2026-12-26: [OWASP Session Management](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html), Manual Session Expiration and Logging Sessions Life Cycle, supports server-side invalidation and session-lifecycle logging without raw session IDs. This is continuing technical context, not a new compliance finding or an institutional recovery mandate. The new project gap was concrete: the CLI had per-account disable/password reset but no explicit bulk session-only operation after a snapshot recovery.
+
+Added `manage_users.py --db PATH revoke-sessions --all` and Accounts.revoke_all_sessions: require an existing database and explicit all-session selection; delete saved sessions and append a count-only audit event in the same transaction. A missing database is rejected before Store initialization. Accounts/activation/roles/password hashes and study records are preserved. No HTTP endpoint, default startup behavior, model/prompt/adapter setting or static-demo behavior changes. The command was executed only on temporary synthetic databases.
+
+Two CLI integration regressions cover all four roles, multiple logins, a disabled account, repeated zero-session operation, unchanged account/document/revision rows, old-token rejection and new logins with unchanged credentials. An injected audit failure verifies transaction rollback keeps sessions valid. Missing `--all` and nonexistent database paths fail without creating a database; generated passwords/tokens/CSRF values are checked absent from output. Targeted/full local suites and demo/Markdown checks precede separate-branch CI, expected-SHA non-forced main update and Pages confirmation. No real accounts or private databases are modified or published.
+
+Limits/next priority: this is opt-in host administration, not automatic restore or current-access reconciliation. Stop the recovered service before the operation; already authorized work can still finish and later logins can create new sessions. Old credentials remain valid unless separately changed, and account activation must be reviewed against the approved list. Complete the approved private recovery acceptance and actual B01–B14/M01–M04; corpus/reference decisions and MedGemma validation remain open.
+
 ## 2026-12-26 — synthetic recovery evidence for account/session rollback
 
 Baseline inspected: main `2bbaa177d2be80c242d6c1967d7472ad587e1bce`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous findings, backup tests and account/management code were reread. A fresh source copy was byte-verified against the pinned Git tree; prior databases/work were preserved.

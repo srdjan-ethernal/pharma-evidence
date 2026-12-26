@@ -128,6 +128,14 @@ A separate synthetic integration regression now invokes the backup CLI, reopens 
 
 For an approved recovery drill, reconcile recovered account activation/roles with the current authorized list before exposure; a previously disabled account can be active in an older snapshot. Use the existing `manage_users.py --db PATH disable USERNAME` for accounts that must stay disabled, and its interactive `password USERNAME` command for authorized accounts requiring credential/session renewal. Verify old-session rejection and new access in the isolated instance before operational acceptance. The synthetic regression does not make those institutional decisions, enforce a recovery policy, or pass browser B01–B14/model-service M01–M04.
 
+Before exposing an isolated recovered instance, a host administrator can explicitly revoke **all saved sessions in the selected existing database**:
+
+```text
+python backend/manage_users.py --db data/private-recovery/pilot.sqlite3 revoke-sessions --all
+```
+
+Run this with the recovered service stopped and verify the chosen path. `--all` is required; a missing database is rejected instead of created. Session deletion and an `auth.sessions.revoked` audit entry commit together; the output/audit detail contains a count, not tokens or user lists. Repetition with no sessions reports zero and records the action. Accounts, activation, roles, password hashes, source records and revisions remain unchanged. This does not rotate old credentials or reconcile current authorization: authorized users can still log in with their unchanged passwords. It neither cancels requests already authorized before revocation nor prevents later new logins; clients clear their workspace upon their next rejected API request or existing timeout. No new HTTP administration endpoint or Pages control is added. Filesystem access to the database is the existing local administration boundary, not institutional identity verification.
+
 ## Build the standalone demo
 
 Run `python scripts/build_demo.py` after changing `dist/`. It creates both the root offline HTML and `docs/index.html` from the same source. `python scripts/build_demo.py --check` verifies that committed outputs match source. CI runs this check, the shipped HTML bootstrap test, workflow unit tests and local API/storage tests. No actual MedGemma performance is measured by these checks.

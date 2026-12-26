@@ -101,6 +101,13 @@ class Accounts:
         if isinstance(token,str) and re.fullmatch(r'[A-Za-z0-9_-]{43}',token):
             with self.store.lock,self.store.db:self.store.db.execute('DELETE FROM auth_sessions WHERE token_hash=?',(token_hash(token),))
 
+    def revoke_all_sessions(self):
+        """Explicit host-admin action; does not change credentials or activation."""
+        with self.store.lock,self.store.db:
+            count=self.store.db.execute('DELETE FROM auth_sessions').rowcount
+            self.store.event('auth.sessions.revoked',detail='Sesije: '+str(count),actor='Lokalni administrator')
+            return count
+
 def authorize_pilot(user,command,doc):
     role=user['role'];kind=command.get('type')
     allowed=(role=='reviewer-a' and kind=='submit' and command.get('slot')=='A') or (role=='reviewer-b' and kind=='submit' and command.get('slot')=='B') or (role=='adjudicator' and kind=='adjudicate') or (role=='coordinator' and kind=='new-round')
