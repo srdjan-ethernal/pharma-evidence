@@ -1,6 +1,6 @@
 # Predlog protokola anotacije — Pharma Evidence
 
-Status: **NACRT ZA RAZMATRANJE, NIJE ODOBREN**. Verzija nacrta 0.3; datum 26.12.2026. Namenjen razgovoru sa departmanom za farmakologiju Medicinskog fakulteta u Novom Sadu. Ne predstavlja dogovor, učešće ili podršku fakulteta. Nema priloženih stvarnih publikacija ili podataka pacijenata.
+Status: **NACRT ZA RAZMATRANJE, NIJE ODOBREN**. Verzija nacrta 0.4; datum 26.12.2026. Namenjen razgovoru sa departmanom za farmakologiju Medicinskog fakulteta u Novom Sadu. Ne predstavlja dogovor, učešće ili podršku fakulteta. Nema priloženih stvarnih publikacija ili podataka pacijenata.
 
 ## 1. Odluka koju pilot treba da podrži
 
@@ -112,6 +112,31 @@ Pravilo minimalne dužine razloga u aplikaciji je tehnička kontrola; ono ne dok
 Prvo prikazati tok svih odabranih zapisa: pribavljeni, tehnički neuspešni, procenjeni A/B, U, neusaglašeni, adjudicirani i izdvojeni u zamrznuti podskup. Za svako isključenje sačuvati razlog. Zasebno prikazati sažetke i pune tekstove, jezike i sintetičke zapise.
 
 Postojeći izveštaj daje opisno slaganje A/B i matricu, a offline alati kontrolisano zamrzavanje, uparivanje i opisne brojeve. To nije tačnost modela. Dogovorene particije, mapiranje kategorija i minimalnu pokrivenost upisati u politiku **pre pregleda modelskih rezultata**; nema preporučenog univerzalnog procenta u ovom nacrtu. Vreme rada, poteškoće i kvalitet citata mogu se ručno beležiti kao pokazatelji praktičnosti, uz unapred definisano merenje. Field-level F1 i regulatorna procena nisu implementirani.
+
+### 7.1 Evidencija promena i odstupanja — predlog za privatnu kopiju
+
+[DECIDE-AI, Vasey i saradnici, 2022, tabela 2, stavka 11](https://doi.org/10.1038/s41591-022-01772-9) preporučuje izveštavanje o vremenu, razlogu i uočenom uticaju izmena AI sistema/platforme. Tekst je proveren 26.12.2026. u [izdavačkoj verziji iz institucionalnog repozitorijuma](https://pure.amsterdamumc.nl/ws/files/139852420/Reporting-guideline-for-the-early-stage-clinical-evaluation-of-decision-support-systems-driven-by-artificial-intelligenc.pdf). Smernica je namenjena ranoj evaluaciji u stvarnoj kliničkoj primeni; ovaj literaturni pilot nema taj status. Sledeći postupak je predlog projekta po analogiji, nije potvrda usklađenosti niti preuzeti zahtev smernice.
+
+Pre početka privatnog pilota sačuvati odabrani commit aplikacije, verziju pravila, korpusa i plana analize, okruženje i obuku korisnika. Eventualna model faza zahteva i zasebno odabranu konfiguraciju. Ne oslanjati se samo na naziv „v0.6” ili javni `main`, koji se može menjati. Predlog je da radna instalacija pilota koristi zabeleženu verziju; javna demo objava ne treba sama da zameni tu instalaciju.
+
+Za svaku planiranu izmenu ili otkriveno odstupanje napraviti zaseban zapis u odobrenoj **privatnoj** evidenciji. Prazna tabela ispod je obrazac, ne evidencija izvršenog događaja. Predlog razlikovanja: izmena menja budući plan/sistem; odstupanje beleži šta se dogodilo mimo dogovorenog plana. Konačne definicije i odgovorna lica mora usvojiti tim.
+
+| Stavka privatnog zapisa | Vrednost za popunjavanje |
+| --- | --- |
+| ID, datum/vreme otkrivanja, odluke i početka primene; šifra odgovornog lica/proveravača | |
+| Vrsta: planirana izmena, neplanirana izmena ili odstupanje; opis i razlog | |
+| Prethodna i nova verzija protokola, commita, izvora/korpusa i plana analize; neprimenljivo označiti | |
+| Da li su u trenutku odluke već viđene A/B odluke, adjudikacija ili modeli/rezultati; ko ih je video, privatno | |
+| Pogođeni lokalni ID-evi/verzije, krugovi, period rada i broj zapisa; ograničenje poznatog obuhvata | |
+| Uočeni uticaj, odvojeno od pretpostavljenog; šta ostaje neprovereno | |
+| Odluka o nastavku/pauzi, ponovnoj obuci/proceni, izdvajanju po verzijama i eventualnom novom zamrzavanju | |
+| Potreban pregled/odobrenje po institucionalnom postupku, stvarni status i privatna referenca dokaza; sledeća radnja | |
+
+Sačuvati prethodne odgovore, izvoz i manifest; ne prepisivati ih radi uklanjanja odstupanja. Zabeležiti i odluku da izmena nije potrebna. Za ispravku postojećeg zapisa dodati povezanu dopunu sa razlogom. Izveštaj treba da pokaže koje su verzije i periodi korišćeni i šta je ostalo nerešeno; rezultate različitih uslova ne objedinjavati neprimetno. Ova evidencija sama ne opravdava naknadnu promenu plana posle uvida u rezultate.
+
+Hipotetički primer: promena poređenja DOI-a promeni grupe pri proveri ranijeg manifesta. Zabeležiti stari/novi commit, pogođeni snimak, da li su rezultati već pregledani i odluku o stručnoj proveri grupa/particija. Ne proglasiti raniji rad nevažećim automatski niti prepisati manifest; koristiti [uputstvo kompatibilnosti](EVALUATION.md#doi-comparison-and-existing-manifests). Ovo nije zapis da se takav događaj desio u stvarnom pilotu.
+
+Aplikaciona istorija čuva pojedine radnje i revizije, ali ne dokazuje odobrenje metodološke promene, nezavisnost ocenjivača ili izvršavanje ovog postupka. Git commit ne beleži sve promene obuke, uzorkovanja ili nedostupnosti izvora. Obrazac nije import format ni softverska blokada. Ne unositi tokene, lozinke, nepotrebne lične podatke ili izvorne tekstove u javne prijave problema; stvarne odluke i dokazi ostaju privatni.
 
 ## 8. Odluke pre prvog nesintetičkog unosa
 

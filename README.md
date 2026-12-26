@@ -4,7 +4,7 @@
 
 [SOURCE_CHECKS.md](SOURCE_CHECKS.md) supplies a proposed manual source-status procedure, a blank CSV register and explicitly fictional examples. It records provider-specific checks without interpreting an absent update as proof of reliability. It is not an automatic retraction check or an application import format.
 
-[PILOT_PROTOCOL.md](PILOT_PROTOCOL.md) is a Serbian-language draft for departmental discussion: proposed category rules, synthetic calibration examples, independent annotation/adjudication, unresolved-record handling and decisions required before non-synthetic data collection. It is not an approved faculty protocol or a regulatory reporting specification.
+[PILOT_PROTOCOL.md](PILOT_PROTOCOL.md) is a Serbian-language draft for departmental discussion: proposed category rules, synthetic calibration examples, independent annotation/adjudication, unresolved-record handling and decisions required before non-synthetic data collection. Draft 0.4 includes a proposed private change/deviation record, linking study versions, timing, prior exposure to results and affected records. It is not an approved faculty protocol or a regulatory reporting specification.
 
 For an isolated real-login/role/session HTTP rehearsal, run `python backend/auth_rehearsal.py`. [AUTH_UAT.md](AUTH_UAT.md) explains the temporary setup, sanitized summary and separate browser acceptance cases, all initially marked NOT RUN.
 

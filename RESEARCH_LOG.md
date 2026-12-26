@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-26 — make protocol changes and deviations reviewable
+
+Baseline inspected: main `3f558d628300847de97dd783095d884083d244e4`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous findings, current pilot draft and its version/change requirements were reread. A separate source copy was byte-verified against the pinned text blobs; previous work/data were preserved.
+
+New primary source examined 2026-12-26: [Vasey et al., DECIDE-AI (2022), DOI 10.1038/s41591-022-01772-9](https://doi.org/10.1038/s41591-022-01772-9), table 2/item 11, reports modifications with their timing, rationale and observed outcome changes. The publisher's version was read from the authors' institutional repository after direct journal access failed. This is a reporting guideline for early live clinical evaluation; the literature-annotation pilot is outside that setting. It is used by analogy, not as a claim of applicability, compliance, conduct approval or methodological validity.
+
+New project gap: the draft required updated protocol/corpus versions but did not specify a record linking the event, timing, prior result exposure and affected assessments. Draft 0.4 adds a blank private record inside the existing protocol rather than a runtime feature or new public data collection. Proposed fields distinguish planned/unplanned modifications from deviations, observed from assumed effects, old/new versions, affected rounds and decisions about re-review or freezing. A hypothetical DOI-grouping example connects the procedure to the already documented compatibility risk; no real pilot incident is alleged.
+
+The proposal asks the study team to retain a selected application commit for its isolated pilot and record changes to training, source availability and sampling that Git/database history alone cannot attest. No policy is approved or enforced by this addition; the record cannot justify retrospective plan changes after seeing results. Public main/Pages development remains separate from institutional operational decisions. Runtime code, schemas, model/prompt/settings, authored annotations and static demo blobs are unchanged.
+
+Local validation passed: exactly three documentation files changed; Markdown file targets, whitespace, draft-version/section consistency, standalone sync and all 51 existing Node tests passed. Full separate-branch Actions review must precede a non-forced expected-SHA main update and Pages confirmation. No browser acceptance, real corpus/model execution, actual deviation assessment, institutional approval or clinical validation is claimed; no private record is published.
+
+Next priority: obtain an agreed private baseline and responsibility/change-review process before running an authorized pilot. Actual calibration, B01–B14/M01–M04, recovery acceptance and independent corpus/reference decisions remain open. Descriptive reviewer agreement is not model accuracy.
+
 ## 2026-12-26 — distinguish retrieval windows from publication dates
 
 Baseline inspected: main `0781fa8131e14aae7946f9386d1dbb1245ef2bc3`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, prior results, current search worksheet and pilot protocol were reread. A fresh isolated source copy was byte-verified against the pinned text blobs; existing work/data were preserved.
