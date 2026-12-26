@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-26 — distinguish retrieval windows from publication dates
+
+Baseline inspected: main `0781fa8131e14aae7946f9386d1dbb1245ef2bc3`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, prior results, current search worksheet and pilot protocol were reread. A fresh isolated source copy was byte-verified against the pinned text blobs; existing work/data were preserved.
+
+New primary-source detail checked 2026-12-26: [PubMed User Guide](https://pubmed.ncbi.nlm.nih.gov/help/), Create Date/Entry Date/Publication Date sections, distinguishes record creation from publication and documents backdating exceptions for EDAT. The previous worksheet asked for a date field but did not explain these operational consequences. This is new detail examined for this project, not a new NLM policy or a claim that a pilot search has been performed.
+
+Selected bounded improvement: search worksheet draft 0.2 adds explicit purpose, last successful run versus last attempt, exact date tags/bounds, overlap/gap recovery and separate new/retrieved-again/changed record accounting. Three hypothetical situations address delayed record creation, failed export and changes to an existing record. The proposed workflow requires team decisions rather than inventing a universal polling or overlap interval. README links the scope; runtime code, schemas, prompts, model settings and static demo contents stay unchanged.
+
+Verified findings concern NLM field semantics and the worksheet gap. Proposed controls remain unapproved and untested on a representative corpus. Creation-window retrieval alone does not establish update coverage, search completeness or regulatory surveillance. No literature corpus query, result download, actual annotation or model inference was executed; no real identifiers/private search evidence are published.
+
+Local validation passed: exactly three documentation files changed; relative Markdown file targets, whitespace, hypothetical date ordering, generation sync and all 51 existing Node tests passed. Full separate-branch GitHub Actions and an expected-SHA non-forced main update must precede Pages confirmation. These software checks do not validate the proposed search strategy.
+
+Next priority: the departmental study team should approve the search purpose, sources, field choices, known-example checks and gap/reconciliation policy before preparing an authorized corpus. Private calibration, B01–B14/M01–M04, recovery acceptance and independent references remain open. MedGemma remains unconfigured and unvalidated; descriptive agreement is not model accuracy.
+
 ## 2026-12-26 — preserve DOI identity during duplicate grouping
 
 Baseline inspected: main `20a77d5dc9848c8922dbc68aa0291345439174e9`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous results, evaluation requirements, grouping implementation and existing tests were reread. A new isolated copy was byte-verified against the current text blobs; prior work/data were preserved.

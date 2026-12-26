@@ -1,6 +1,6 @@
 # Predlog evidencije pretrage i izbora korpusa
 
-Status: **NACRT, NIJE ODOBREN NI POPUNJEN**. Verzija 0.1, 25.12.2026. Kopirati u odobreno privatno skladište; jedan zapis po izvršenoj pretrazi i zaseban zapis za svako ponavljanje. Ovaj javni obrazac ne dokazuje da je pretraga sprovedena. Dopunjuje [protokol pilota](PILOT_PROTOCOL.md) i [proveru pojedinačnih izvora](SOURCE_CHECKS.md).
+Status: **NACRT, NIJE ODOBREN NI POPUNJEN**. Verzija 0.2, 26.12.2026. Kopirati u odobreno privatno skladište; jedan zapis po izvršenoj pretrazi i zaseban zapis za svako ponavljanje. Ovaj javni obrazac ne dokazuje da je pretraga sprovedena. Dopunjuje [protokol pilota](PILOT_PROTOCOL.md) i [proveru pojedinačnih izvora](SOURCE_CHECKS.md).
 
 ## Provereni nalazi i ograničenja
 
@@ -27,6 +27,31 @@ Prazno znači nepopunjeno, nikada nula. Planirane vrednosti jasno razlikovati od
 | Duplikati, nepreuzeti, isključeni sa razlozima, zadržani i još nerešeni | |
 | Veza identifikatora rezultata sa lokalnim document_id ili razlog zašto nije uvezen | |
 | Prethodni ID pretrage, razlog ponavljanja i opis promena | |
+| Svrha ponavljanja: novi zapisi, ponovna provera ranijeg skupa ili oba; odgovorna osoba | |
+| Poslednje uspešno izvršavanje i poslednji pokušaj, zasebni ID-evi/statusi | |
+| Izabrano polje/tag datuma; fiksne granice i obrazloženje; izvorna relativna formulacija ako postoji | |
+| Dogovoreno preklapanje intervala, nepokriven period i plan nadoknade posle neuspeha | |
+| Novi identifikatori, ponovo pronađeni identifikatori i promene ranijih zapisa, odvojene evidencije | |
+
+## Ponovljene PubMed pretrage: datum rada nije datum zapisa
+
+Novi detalji iz [PubMed User Guide](https://pubmed.ncbi.nlm.nih.gov/help/), provereni 26.12.2026: `[dp]` označava datum objavljivanja; `[crdt]` prvo stvaranje zapisa. NLM navodi da je `[crdt]` često obuhvatniji za redovnu proveru novih zapisa zbog kašnjenja dostave. `[edat]` služi obradi/sortiranju i za radove dodate više od godinu dana posle objavljivanja može biti vraćen na datum objavljivanja, uz izuzetke. Tagovi nisu međusobno zamenljivi.
+
+**Predlog projekta, nije usvojena strategija praćenja:** za svako ponavljanje razdvojiti naučni period obuhvata od intervala otkrivanja novih zapisa. Sačuvati izvršeni upit, tačan tag i fiksne granice, čak i kada je korišćen relativni prozor. Datum lokalnog importa nije nijedan od navedenih PubMed datuma. Ne menjati naučni obuhvat samo da bi se povećao broj pogodaka.
+
+Kod neuspeha pretrage/izvoza zabeležiti pokušaj i sačuvati poslednje uspešno pokriće; ne pomerati ga na datum neuspeha. Tim treba unapred da odredi preklapanje, kontrolu granica i nadoknadu praznina, bez univerzalnog broja dana u ovom nacrtu. Ponovo pronađene identifikatore usaglasiti sa ranijim izvozom, a izmenjene ranije zapise pregledati zasebno. Prozor novih zapisa sam po sebi ne dokazuje obuhvat naknadnih izmena; kontrola statusa izvora iz [SOURCE_CHECKS.md](SOURCE_CHECKS.md) ostaje zasebna.
+
+### Izmišljene situacije za proveru postupka
+
+Ovo su hipotetički datumi i ishodi, bez stvarnih PMID oznaka, rezultata ili izvršenih upita.
+
+| Situacija | Predlog kontrole |
+| --- | --- |
+| Rad objavljen 2024. dobija prvi zapis 25.12.2026. | Decembarski interval samo po `[dp]` ne predstavlja proveru svih decembarskih novododatih zapisa. Zabeležiti odvojeno objavljivanje i stvaranje zapisa; odsustvo pogotka nije dokaz nepostojanja rada. |
+| Poslednji uspešan izvoz je 18.12.2026; pokušaj 25.12.2026. je neuspešan; sledeći pokušaj je 26.12.2026. | Ne proglasiti period do 25.12. pokrivenim. Nadoknaditi dogovoreni interval od poslednjeg uspešnog pokrića, uz usaglašavanje preklapanja i stvarnog izvoza. |
+| Poznati zapis se naknadno izmeni i ponovo zadovolji upit | Ne nazvati ga novim radom/pacijentom samo zato što je u novom izvozu. Sačuvati razliku, verziju dokaza i odluku; proveriti uticaj na korpus/anotacije. |
+
+Ovaj obrazac ne izvršava upite, ne bira tag automatski, ne zakazuje praćenje i ne potvrđuje osetljivost ili regulatornu usklađenost. Pre stvarne upotrebe stručni tim treba da proveri strategiju na dozvoljenim poznatim primerima i odobri pravila pokrića i izmena.
 
 ## Kontrola pre predaje anotatorima
 

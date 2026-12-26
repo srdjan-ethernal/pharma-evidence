@@ -1,6 +1,6 @@
 # Pharma Evidence 0.6
 
-[SEARCH_RECORD.md](SEARCH_RECORD.md) is a proposed blank, private-copy worksheet for recording exact literature queries, platform translations, retrieval/export counts and corpus-selection decisions. It is separate from per-publication checks; no pilot corpus search or search-completeness validation has been performed.
+[SEARCH_RECORD.md](SEARCH_RECORD.md) is a proposed blank, private-copy worksheet for recording exact literature queries, platform translations, retrieval/export counts and corpus-selection decisions. It also distinguishes publication dates from record-creation dates and records failed attempts separately from the last successful coverage. It is separate from per-publication checks; no pilot corpus search or search-completeness validation has been performed.
 
 [SOURCE_CHECKS.md](SOURCE_CHECKS.md) supplies a proposed manual source-status procedure, a blank CSV register and explicitly fictional examples. It records provider-specific checks without interpreting an absent update as proof of reliability. It is not an automatic retraction check or an application import format.
 
