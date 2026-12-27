@@ -81,6 +81,8 @@ For remote inference, HTTPS is required. Review model licence terms, infrastruct
 
 The adapter asks for structured fields with verbatim quotes, removes outputs whose quotes are missing from the source, and sets category U when checks fail. Quote existence is only a structural check; it does not prove that the interpretation is correct. The reviewer remains responsible for the assessment. Model failures leave the saved record unchanged; stale results cannot overwrite a concurrent edit.
 
+Before choosing a checkpoint, review the [version-specific response-contract check M00](AUTH_UAT.md#version-specific-response-contract-before-m01). Google's generic model-card URL currently describes MedGemma 2, with separate cards for earlier versions. The app expects final-answer JSON in the server's message content; it does not parse raw reasoning channels or execute tool calls. Record the selected card and server/template settings privately and test the actual adapter boundary. M00 is proposed and NOT RUN; no model upgrade or server compatibility is claimed.
+
 ## Browser-only demo
 
 The `dist/` directory is also a standalone static app. Serve it over HTTP rather than opening `index.html` via `file://`. In this mode, data is saved only in this browser's localStorage, PDF extraction and live model processing are unavailable. The static demo has no shared database, user authentication, or server-side audit trail. Do not treat browser storage as a reliable archive.

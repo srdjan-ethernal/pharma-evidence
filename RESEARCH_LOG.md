@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-27 — check the selected service's final-answer response contract
+
+Baseline inspected: main `a17dd436fb394f92f10cc27baf50da13b300973b`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the tree. Current README, prior results, pilot/evaluation instructions, service worksheet and adapter were reread. All 66 pinned text blobs were verified into an isolated copy, preserving previous work/data.
+
+Newly examined primary-source detail on 27 December 2026: Google's [current MedGemma card](https://developers.google.com/health-ai-developer-foundations/medgemma/model-card), Best Practices and direct-generation example, distinguishes reasoning-mode output and final-content parsing. The generic URL describes MedGemma 2 and links separate earlier-version cards. The source was also checked through official-domain search. This is a newly examined interoperability detail, not a release announcement, a recommendation to upgrade or a pharmacovigilance benchmark result. No vendor performance percentage is adopted.
+
+Project interpretation: the existing adapter consumes final JSON from message content and rejects raw non-JSON prefixes. The worksheet covered repeatability and output limits but did not explicitly test this boundary before repeatability. Added proposed service check M00 and a private version/parser/template record, linked from README. Reasoning content is not annotation evidence or a reviewer rationale. A direct vendor example does not establish an arbitrary server's response contract; no automatic stripping, tool execution, sampling change or relaxed parser is justified.
+
+Only README, AUTH_UAT and this log change. No runtime, schemas, model/prompt/settings, reference data or synthetic demo assets change. M00 and the real-model/browser cases remain NOT RUN. No service is configured, weights downloaded, inference run or private material processed. Existing software tests cannot establish M00 or clinical validity.
+
+Validation: review the exact three-file documentation diff, UTF-8/whitespace, relative Markdown targets and standalone sync; run the existing Node suite locally and full separate-branch Actions before an expected-SHA non-forced main update and Pages confirmation.
+
+Next priority: agree the actual deployment with the pilot team, retain its private version-specific record and perform M00 before M01–M04. The previous CSV procedure still needs the team's real spreadsheet version/locale. Authorized corpus, independent annotation calibration, institutional approval and B01–B14 remain open; descriptive A/B agreement is not model accuracy.
+
 ## 2026-12-27 — preserve annotation meaning when consuming CSV exports
 
 Baseline inspected: main `f665d5fc9a1db174cb5a9c1148005ef4ed1586bf`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the current tree. README, previous results and the three CSV export paths were reread. All 66 pinned text blobs were verified into an isolated copy; previous work and ignored data were preserved. The preceding source screen produced no public change or model-performance result.

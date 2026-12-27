@@ -82,6 +82,7 @@ Before running these cases, specify the number of repeats, workloads, restart pr
 
 | Case | Proposed action | Evidence to assess | Status |
 | --- | --- | --- | --- |
+| M00 | Before repeatability testing, send one approved fictional extraction request through the chosen server and the actual app adapter | Final-answer JSON arrives as a string in `choices[0].message.content`; inspect parsed category/fields, citation filtering, warnings and finish reason against the fictional input; record failures too | NOT RUN |
 | M01 | Repeat the same fictional input and exact request settings sequentially on the same deployment | Response validity, category/field/evidence differences, failures and finish reasons across all repeats | NOT RUN |
 | M02 | Repeat that input while other approved fictional requests run concurrently; retain the workload description | Whether batching/load changes outputs or failure/latency behavior relative to M01 | NOT RUN |
 | M03 | Restart the same service with the retained checkpoint/configuration on the same hardware, then repeat M01 | Restart procedure, effective settings and observed differences; no automatic equivalence assumed | NOT RUN |
@@ -90,6 +91,14 @@ Before running these cases, specify the number of repeats, workloads, restart pr
 Compare categories, each of the six field values and their literal evidence separately; whole-JSON byte equality can change merely because of key order/formatting. Distinguish structured content changes from formatting, but keep the original private output evidence. Response agreement is a repeatability observation, **not accuracy or clinical validity**. `stop` is not proof of completeness; missing finish reasons remain unknown. Mock tests support adapter behavior only and cannot establish M01–M04 for a real engine.
 
 For a different checkpoint, runtime, quantization, template, hardware or server default, retain a new deployment version and reassess comparability before pooling results. Do not toggle runtime flags or change sampling automatically from documentation: support, performance costs and actual behavior must be checked on the chosen installation. No such configuration changes are implemented here.
+
+### Version-specific response contract before M01
+
+Primary source checked 27 December 2026: Google's [current model card](https://developers.google.com/health-ai-developer-foundations/medgemma/model-card) describes MedGemma 2; separate cards cover [1.5](https://developers.google.com/health-ai-developer-foundations/medgemma/model-card-v1.5) and [1](https://developers.google.com/health-ai-developer-foundations/medgemma/model-card-v1). The MedGemma 2 Best Practices section distinguishes thinking-mode output from the final answer, and its direct-generation example parses the response before reading final content. This does not specify the behavior of an arbitrary OpenAI-compatible server. No release is newly announced by this worksheet and no compatibility is established.
+
+Proposed M00 preparation: privately retain the exact checkpoint/revision, relevant card URL/access date, serving engine/parser, chat-template revision, effective thinking-mode setting and how the server supplies final content. The application reads a final JSON string from `choices[0].message.content`; it does not parse raw reasoning-channel output, run tool calls or execute generated code. A raw prefix before JSON will fail its JSON parser rather than be extracted automatically. Test the actual server-to-adapter boundary; a successful direct Transformers example or model-name label is insufficient.
+
+Keep reasoning content out of annotation fields, reviewer rationales and the public repository. Record only the sanitized response-shape outcome and a private evidence reference for M00. Do not add automatic prefix stripping or change sampling/template settings merely to match vendor examples: agree a deployment version and reassess it on authorized fictional inputs first. This proposal changes no adapter behavior and M00 remains NOT RUN. Passing it would support interoperability for the examined configuration, not semantic correctness, repeatability or clinical validity.
 
 ## Separate public static-demo browser observation — 2026-12-25
 
