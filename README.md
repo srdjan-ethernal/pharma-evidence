@@ -115,6 +115,12 @@ python -m unittest discover -s backend -p 'test_*.py' -v
 
 Tests cover source quotes, approval prerequisites, immutable source text, stale writes, reopening and version snapshots, CSV protection, loopback origin restrictions and an adapter contract using a **mock** endpoint. They do not measure actual MedGemma performance.
 
+### Local API request JSON
+
+Request bodies reject repeated object member names (including Unicode-escape equivalents and nested members) and the unquoted tokens `NaN`, `Infinity` and `-Infinity`. A decoder nesting-capacity failure is also returned as a controlled HTTP 400 before endpoint dispatch. Invalid JSON does not write records, revisions or audit, or start model processing. Quoted strings containing those words and distinct case-sensitive keys remain valid.
+
+The existing 12 MB request-size limit is unchanged. This is a decoding policy, not complete schema/numeric-range validation, a fixed cross-runtime nesting limit or proof of resource isolation. A standard number such as `1e999` is not a nonstandard token and is still subject to downstream validation. Model responses retain their existing decoding policy; no inference setting or adapter version changes.
+
 ### Version preconditions for local API mutations
 
 Send the current document `version` as a JSON integer token (for example, `1`). Save, reopen, pilot and analysis requests reject booleans, decimal/exponent forms such as `1.0`/`1e0`, strings, missing/null values and stale versions with HTTP 409. The analysis route checks this before invoking a model; storage checks it again before committing a result. Rejected requests do not change the document, revisions or audit. Read the current authorized record before constructing a new request; do not automatically retry or replace its version on conflict.

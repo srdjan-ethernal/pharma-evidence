@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-27 - reject ambiguous local API request JSON before dispatch
+
+Baseline inspected: main `680c8a57c9acc3a6983c0279f5edbfab8a365417`, successful CI/Pages, no open issues/PRs or unfinished workflows returned, and no AGENTS.md in the current tree. Current README, previous outcomes and relevant request/model decoding and version checks were reread. All 68 pinned text blobs matched the fresh remote tree; an isolated source-only copy preserves prior work/data and the MP4 blob. The unavailable desktop and previously denied authenticated-browser route were not retried.
+
+Primary context checked on 27 December 2026: [Python 3.12 JSON documentation](https://docs.python.org/3.12/library/json.html#standard-compliance-and-interoperability) describes duplicate-name handling, nonstandard constants and decoder customization. These are established parser behaviors previously relevant to model/offline decoding, not a newly discovered language issue or pharmacovigilance finding.
+
+New boundary-specific evidence: raw loopback requests with duplicate title names or an ignored NaN member could create fictional records; deeply nested unused input returned HTTP 500. The prior typed-version fix did not address ambiguous raw JSON before values were selected. Three error-focused HTTP tests fail on the baseline and pass after correction; a fourth valid-string/Unicode control passes on both. The initial depth fixture did not exceed this runtime's decoder capacity; it was corrected to at least 10,000 levels and rerun against both versions before publication. This is a bounded input-consistency fix, not evidence of role bypass or clinical-data compromise.
+
+Implementation: factor the existing strict decoder into a generic function while retaining the model adapter's entry point, then use it for request bodies. Existing API error handling returns HTTP 400 for duplicate names, nonstandard numeric tokens and parser-capacity errors before dispatch. Tests check root/escaped/nested duplicates, ignored numeric tokens, unchanged documents/revisions/audit, no model call for a duplicated version, and successful requests after a rejected deep payload. Ordinary strings and case-distinct names remain accepted. The 12 MB body limit, model request/prompt/settings, adapter version, schema, annotations and English demo assets are unchanged. Standard exponent overflow is not newly rejected; this does not establish complete schema or resource validation.
+
+Validation: review the exact four-file diff, UTF-8/whitespace/local links, standalone sync and full Node/Python suites locally. Separate-branch Actions must pass before an expected-SHA non-forced main update and Pages confirmation; exact totals and publication results are reported separately. No actual MedGemma inference, private data, browser acceptance or departmental contact is part of these checks.
+
+Next priority: actual B01-B14 in the authorized multi-profile local browser environment and M00-M04 on an agreed model deployment, plus private protocol/corpus/reference approval. Parser success and simulated/model-mock tests do not establish annotation quality, model accuracy or clinical suitability.
+
 ## 2026-12-27 - reject noninteger version claims before local mutations
 
 Baseline inspected: main `623ed7ad31bab49c13156ea3889f46c713d94c3a`, successful CI/Pages, no open issues/PRs or unfinished workflows returned, and no AGENTS.md in the current tree. README, prior outcomes and relevant server/pilot/version checks were reread. All 67 tracked text blobs matched the fresh remote tree before an isolated source-only copy was created. Earlier work/data and the MP4 blob are preserved; the unavailable desktop and earlier denied browser route were not retried.

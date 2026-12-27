@@ -168,18 +168,22 @@ def model_config():
       'revision':os.getenv('PHARMA_MODEL_REVISION'), 'quantization':os.getenv('PHARMA_MODEL_QUANTIZATION'),
       'runtime':os.getenv('PHARMA_MODEL_RUNTIME')}
 
-def decode_model_json(raw):
-    """Reject ambiguous members and non-JSON numeric literals in model responses."""
+def decode_strict_json(raw):
+    """Reject ambiguous members and non-JSON literals before interpreting a payload."""
     def unique_members(pairs):
         result={}
         for key,value in pairs:
-            if key in result:raise ValueError('Repeated model JSON member')
+            if key in result:raise ValueError('Repeated JSON member')
             result[key]=value
         return result
     def reject_constant(value):
-        raise ValueError('Non-JSON model numeric literal')
+        raise ValueError('Non-JSON numeric literal')
     try:return json.loads(raw,object_pairs_hook=unique_members,parse_constant=reject_constant)
-    except RecursionError as ex:raise ValueError('Model JSON exceeds parser nesting capacity') from ex
+    except RecursionError as ex:raise ValueError('JSON exceeds parser nesting capacity') from ex
+
+def decode_model_json(raw):
+    """Retain the model adapter's existing decoding entry point."""
+    return decode_strict_json(raw)
 
 def model_request(text,config=None):
     config=config or model_config();url=config['url'];parsed=urllib.parse.urlsplit(url)
@@ -256,7 +260,7 @@ class Handler(BaseHTTPRequestHandler):
         try:length=int(self.headers.get('Content-Length','0'))
         except ValueError:raise ValidationError('Neispravna dužina zahteva.')
         if length<1 or length>12*1024*1024:raise ValidationError('Zahtev je prazan ili prevelik.')
-        try:body=json.loads(self.rfile.read(length))
+        try:body=decode_strict_json(self.rfile.read(length))
         except (ValueError,UnicodeDecodeError):raise ValidationError('Neispravan JSON.')
         if not isinstance(body,dict):raise ValidationError('Očekuje se objekat.')
         return body
