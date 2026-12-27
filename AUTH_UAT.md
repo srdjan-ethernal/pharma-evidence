@@ -117,6 +117,27 @@ No votes, adjudications, imported records, downloads, exports, logins, model req
 
 The [W3C explanation of WCAG 2.2 status messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html), consulted on 2026-12-25, distinguishes status feedback from context-changing dialogs. The browser accessibility observations above do not establish screen-reader behavior or WCAG conformance. Actual assistive-technology testing remains a separate usability activity; no accessibility defect or compliance result is inferred here.
 
+## Separate repeated-citation browser observation — 2026-12-27
+
+Observed the public Pages demo using cloud Chrome against repository baseline `4d90e85fa30dd28be3b4d36bb4ba0c24f5a02238`, with successful CI/Pages. Browser version was not captured. The UI showed 0.6.0, five synthetic records and no connected model. These are direct UI observations, not asset-byte attestation or authenticated acceptance.
+
+In PE-001, selected the word `narrative` from the source by double-click, then linked it to the additional-context field. This is only an intentionally short formatting/control citation, not support for a clinical claim. Entered two fictional control strings into that field and the note without pressing Save or approval. Inspected the following:
+
+| Static-demo case | Directly observed result | Scope outcome |
+| --- | --- | --- |
+| D05 — repeated occurrence navigation | Initial status 1 of 3 with Previous disabled; Next displayed 2 of 3 then 3 of 3 with Next disabled; Previous returned to 2 of 3 with the corresponding surrounding source text | OBSERVED AS EXPECTED |
+| D06 — reset and unique citation | Opening the existing unique drug citation reported one occurrence with no occurrence navigation; reopening the short citation reset to 1 of 3 | OBSERVED AS EXPECTED |
+| D07 — form retention during citation navigation | Both fictional field/note strings remained visible after occurrence changes and reset | OBSERVED AS EXPECTED |
+| D08 — return to document | After navigating to Literature and reopening PE-001, citation highlighting was reset; draft values remained and document version was 2 | OBSERVED, CONSISTENT WITH AUTOSAVE |
+
+The ordinary review page saves a dirty draft on navigation (`navigate`/`saveDoc`); it differs from the pilot assessment's discard-confirmation flow. Do not describe this test as discarding an unsaved draft or as proving navigation never saves. Cleanup cleared the control note and used the selected record's **Prikaži demo podatke** confirmation to restore its authored reference fields/category. Final UI showed original field values/citations, empty note, unchanged review status and version 4. Local timestamps/history changed; no workspace reset or record deletion was used. Five records and zero approvals remained.
+
+No source text, repository assets or remote backend were changed. No account login, pilot vote/adjudication, import, export/download or model request occurred. Missing/overlapping citations, reload persistence, storage inspection, screen-reader behavior, other browsers and B01–B14/M00–M04 were not tested. Screenshots were viewed during interaction but no screenshot artifact or browser-version evidence is retained by this worksheet.
+
+Primary context newly examined 27 December 2026: [W3C Web Annotation Data Model, 4.2.4–4.2.5](https://www.w3.org/TR/annotation-model/#text-quote-selector) describes prefix/suffix disambiguation and position selectors, including sensitivity to source changes. This is technical context for a possible future anchored-annotation design, not evidence that the app implements that standard or that an occurrence proves semantic support. The current quote-only schema and temporary display navigation are unchanged; no anchor migration is proposed by these observations.
+
+Next browser priority remains B01–B14 in an authorized local account-mode setup; this static check cannot pass those cases. Independently agreed source/reference calibration and a selected-model service are still required for scientific evaluation.
+
 ## Prototype limitations
 
 The authorization-check rationale follows [OWASP's Authorization Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html), especially per-request checks and integration testing. This prototype still lacks institutional SSO, public-network TLS deployment and clinical validation. Local HTTP cookies intentionally lack `Secure`; do not expose this loopback research server as a public service. The automated checks create no actual model outputs and evaluate no MedGemma capability.

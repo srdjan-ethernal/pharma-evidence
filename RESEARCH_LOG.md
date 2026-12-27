@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-27 — directly observe repeated-citation navigation in the static demo
+
+Baseline inspected: main `4d90e85fa30dd28be3b4d36bb4ba0c24f5a02238`, successful CI/Pages, no open issues/PRs, queued or in-progress workflows, and no AGENTS.md in the current tree. README, prior results, service/browser worksheet and citation-calibration material were reread. All 66 pinned text blobs were verified into an isolated copy, preserving previous work/data.
+
+New primary-source context examined on 27 December 2026: [W3C Web Annotation Data Model sections 4.2.4–4.2.5](https://www.w3.org/TR/annotation-model/#text-quote-selector) addresses quote context and source-sensitive positions. This is an established technical reference newly examined for this task, not a new pharmacovigilance result or a requirement to change this application's schema. No standard-conformance or semantic-correctness claim is made.
+
+Chosen concrete step: directly observe the repeated-occurrence UI added after the previous static smoke check, rather than changing the quote schema. Cloud Chrome displayed all three occurrences, endpoint button states, reverse navigation, reset/unique-citation behavior and retention of two control strings. The detailed bounded observation D05–D08 is retained in AUTH_UAT. These observations add actual browser evidence to earlier simulated-DOM tests, without passing authenticated cases or validating model output.
+
+The ordinary review page automatically saved its dirty draft when navigating away; source inspection confirmed this existing behavior. Control changes to synthetic PE-001 were restored through the normal demo interface, with original fields/citations and an empty note visible afterward. The browser-local record advanced to version 4 and its history/timestamp changed. No private data, remote backend, source text, approvals or pilot votes were involved. No model was run, corpus downloaded or existing workspace reset. The earlier denied local-browser route was not retried or bypassed.
+
+Only AUTH_UAT and this log change; no runtime, schemas, model/prompt/settings or synthetic demo assets change. Browser version, screenshots as retained artifacts, assistive-technology testing, overlapping/missing-quote cases and reload persistence are not established. No software defect requiring a runtime change was observed in this bounded check. Documentation consistency, UTF-8/whitespace, relative Markdown targets and standalone sync are checked locally; full separate-branch Actions must precede an expected-SHA non-forced main update and Pages confirmation.
+
+Next priority: real local account-mode B01–B14, with independent browser profiles and private evidence. M00–M04 await an agreed model deployment; actual spreadsheet import still needs the pilot team's environment. Authorized corpus, independent annotation calibration and institutional approval remain open; descriptive A/B agreement is not model accuracy.
+
 ## 2026-12-27 — check the selected service's final-answer response contract
 
 Baseline inspected: main `a17dd436fb394f92f10cc27baf50da13b300973b`, successful CI/Pages, no open issues/PRs or active workflows returned, and no AGENTS.md in the tree. Current README, prior results, pilot/evaluation instructions, service worksheet and adapter were reread. All 66 pinned text blobs were verified into an isolated copy, preserving previous work/data.
