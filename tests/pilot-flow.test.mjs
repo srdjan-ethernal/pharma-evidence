@@ -33,7 +33,7 @@ test('shipped app handlers submit both assessments and adjudicate without changi
  app.fill('#pilot-adjudicate-form',{reviewer:'Pilot Third',category:'N',reason:'The fictional source is outside the selected clinical scope.',confirmed:true});
  await app.submit('#pilot-adjudicate-form');
  assert.equal(app.saved().pilot.adjudication.category,'N');assert.equal(app.saved().category,'S');assert.equal(app.saved().status,'new');
- assert.match(app.element('#app').innerHTML,/Usaglašena kategorija: N/);
+ assert.match(app.element('#app').innerHTML,/Adjudicated category: N/);
 });
 test('shipped browser path leaves current and saved assessments unchanged on storage failure',async()=>{
  const app=await appHarness();app.failStorage();

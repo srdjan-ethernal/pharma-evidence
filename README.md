@@ -20,6 +20,10 @@ Research prototype for evidence-linked pharmacovigilance literature review. It i
 
 ## Open the demo immediately
 
+The demo interface, dialogs, browser validation, report labels and CSV headers are in English. All five bundled fictional examples are now in English, with their exact supporting quotes checked. Existing browser workspaces and imported records retain their original text, notes and history; translation does not rewrite saved annotations. An old workspace can therefore still show Serbian record content. To inspect the new bundled examples without changing existing work, use a separate browser profile/private window. The existing recorded video and research protocol documents retain their original language. JSON keys, category codes and stored records are unchanged.
+
+Published demo: https://srdjan-ethernal.github.io/pharma-evidence/ .
+
 Open `Pharma_Evidence_Demo.html` directly in a modern browser. This bundled file requires no installation or server and supports manual review, citation linking, approval and exports. It uses this browser's local storage. Live MedGemma and PDF extraction require the local server below.
 
 ## Run locally on Windows
@@ -50,7 +54,7 @@ A successful PDF import does not establish complete or faithful extraction. Tabl
 
 ## First workflow
 
-1. Open a fictional example from **Literatura**.
+1. Open a fictional example from **Literature**.
 2. **Prikaži demo podatke** restores its authored reference annotations; it does not run AI.
 3. Click a citation to locate it in the source. Select source text and use **Poveži citat** to attach it to a field.
 4. Edit fields, select category P/S/N, enter a reviewer name and check the review confirmation.

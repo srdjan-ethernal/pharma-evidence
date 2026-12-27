@@ -44,20 +44,20 @@ test('all sixteen A/B category combinations reconcile with pair counts and agree
 test('aggregate CSV has fixed count definitions and no document identities, source text or reviewer notes',()=>{
  const report=buildPilotReport([pair()],{at:'2026-12-25T10:00:00.000Z'}),rows=pilotSummaryRows(report),csv=csvEncode(rows);
  for(const marker of ['PRIVATE_TITLE','PRIVATE_SOURCE','PRIVATE_NAME','PRIVATE_RATIONALE','PRIVATE_THIRD'])assert.ok(!csv.includes(marker));
- assert.ok(csv.includes('2026-12-25T10:00:00.000Z'));assert.equal(rows.filter(r=>r[0]==='Matrica A/B').length,16);
- assert.ok(csv.includes('nije tacnost modela'));assert.ok(csvEncode(pilotSummaryRows(buildPilotReport([]))).includes('Nije izracunato'));
+ assert.ok(csv.includes('2026-12-25T10:00:00.000Z'));assert.equal(rows.filter(r=>r[0]==='A/B matrix').length,16);
+ assert.ok(csv.includes('not model accuracy'));assert.ok(csvEncode(pilotSummaryRows(buildPilotReport([]))).includes('Not calculated'));
 });
 test('report queue escapes untrusted title and ID and states that stage filtering only narrows the queue',()=>{
  const doc=source();doc.title='<img src=x onerror=alert(1)>';doc.id='x" onclick="alert(1)';
  const html=pilotReportView([doc],{stage:'unstarted'});assert.ok(!html.includes('<img'));assert.ok(html.includes('&lt;img'));
- assert.ok(!html.includes('data-pilot-open="x" onclick='));assert.ok(html.includes('suzava samo radni red'));assert.ok(html.includes('Prikazano 1 od 1'));
+ assert.ok(!html.includes('data-pilot-open="x" onclick='));assert.ok(html.includes('narrows only the queue'));assert.ok(html.includes('Showing 1 of 1'));
 });
 test('queue pagination reaches later records without changing complete-cohort totals',()=>{
  const docs=Array.from({length:121},(_,i)=>({...source(),id:'queue-'+i,title:'Fictional queue item '+i}));
  const first=pilotReportView(docs),last=pilotReportView(docs,{page:2});
  assert.ok(first.includes('data-pilot-open="queue-0"'));assert.ok(!first.includes('data-pilot-open="queue-120"'));
- assert.ok(last.includes('data-pilot-open="queue-120"'));assert.ok(last.includes('Prikazano 21 od 121'));assert.ok(last.includes('Strana 3 / 3'));
- assert.ok(pilotReportView(docs,{page:99}).includes('Strana 3 / 3'));assert.equal(buildPilotReport(docs).total,121);
+ assert.ok(last.includes('data-pilot-open="queue-120"'));assert.ok(last.includes('Showing 21 of 121'));assert.ok(last.includes('Page 3 / 3'));
+ assert.ok(pilotReportView(docs,{page:99}).includes('Page 3 / 3'));assert.equal(buildPilotReport(docs).total,121);
 });
 
 async function harness(){
@@ -81,15 +81,15 @@ async function harness(){
 }
 test('shipped report filters update the rendered view and coordinator export reloads backend data',async()=>{
  const app=await harness();await runInContext("navigate('report')",app.context);
- assert.match(app.item('#app').innerHTML,/Napredak koji mozes/);
+ assert.match(app.item('#app').innerHTML,/Progress you can verify/);
  app.item('#report-cohort').value='synthetic';app.item('#report-cohort').onchange();assert.equal(runInContext('state.reportCohort',app.context),'synthetic');
- app.item('#report-stage').value='waitingA';app.item('#report-stage').onchange();assert.match(app.item('#app').innerHTML,/Nema zapisa za izabranu fazu/);
+ app.item('#report-stage').value='waitingA';app.item('#report-stage').onchange();assert.match(app.item('#app').innerHTML,/No records for the selected stage/);
  app.item('#report-stage').value='all';app.item('#report-stage').onchange();
  const opener=app.item('#app').querySelectorAll('[data-pilot-open]')[0];await opener.onclick();assert.equal(runInContext('state.view',app.context),'pilot');assert.equal(runInContext('state.selected',app.context),opener.dataset.pilotOpen);
  await runInContext("navigate('report')",app.context);
  runInContext("state.server=true;state.authRequired=true;state.user={role:'coordinator',username:'coord',display_name:'Coordinator'};state.reportCohort='all';state.absoluteExpires=Date.now()/1000+3600",app.context);
  await runInContext("action('pilot-summary')",app.context);
- const downloads=runInContext('downloads',app.context);assert.equal(downloads.length,1);assert.ok(downloads[0].content.includes('"Ukupno","3"'));
+ const downloads=runInContext('downloads',app.context);assert.equal(downloads.length,1);assert.ok(downloads[0].content.includes('"Total","3"'));
  assert.ok(app.requests.includes('/api/documents'));assert.ok(app.requests.includes('/api/audit/export'));
 });
 test('reviewer and adjudicator cannot open or export the coordinator report through shipped handlers',async()=>{
@@ -97,7 +97,7 @@ test('reviewer and adjudicator cannot open or export the coordinator report thro
    const app=await harness();runInContext(`state.authRequired=true;state.user={role:${JSON.stringify(role)},username:'reviewer',display_name:'Reviewer'}`,app.context);
    await runInContext("navigate('report')",app.context);await runInContext("action('pilot-summary')",app.context);
    assert.equal(runInContext('state.view',app.context),'pilot');assert.ok(!app.item('#app').innerHTML.includes('data-view="report"'));
-   assert.equal(runInContext('downloads.length',app.context),0);assert.match(app.item('#toast').textContent,/koordinatoru/);
+   assert.equal(runInContext('downloads.length',app.context),0);assert.match(app.item('#toast').textContent,/coordinator/);
  }
 });
 test('failed server refresh cancels aggregate export without downloading stale data',async()=>{

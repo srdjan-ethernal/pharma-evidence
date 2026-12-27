@@ -24,17 +24,17 @@ test('existing IDs never overwrite current data, including conflicting source te
 });
 test('whole import is rejected on invalid citations, duplicate IDs and unsupported formats',()=>{
  const a=doc(),b=doc();b.fields.drug={value:'invented',evidence:'not present'};
- assert.throws(()=>prepareRestore(backup([a,b])),/Citat/);
+ assert.throws(()=>prepareRestore(backup([a,b])),/quote/);
  assert.throws(()=>prepareRestore(backup([a,a])),/ID/);
  assert.throws(()=>prepareRestore({schemaVersion:2,docs:[]}),/schemaVersion/);
  b.fields.drug={value:'valid draft without quote',evidence:''};assert.equal(prepareRestore(backup([b])).added,1);
- b.createdAt='garbage';assert.throws(()=>prepareRestore(backup([b])),/datum/);
+ b.createdAt='garbage';assert.throws(()=>prepareRestore(backup([b])),/date/);
 });
 test('duplicates are suggested by DOI, text or title without claiming certainty',()=>{
  const a=doc();
- assert.equal(findDuplicates([a],{title:'Different',text:'Another text',source:'https://doi.org/10.1234/EXAMPLE'}).at(0).reason,'Isti DOI');
- assert.equal(findDuplicates([a],{title:'Different',source:'',text:source}).at(0).reason,'Isti izvorni tekst');
- assert.equal(findDuplicates([a],{title:'  ORIGINAL EXAMPLE ',source:'',text:'Different'}).at(0).reason,'Isti naslov');
+ assert.equal(findDuplicates([a],{title:'Different',text:'Another text',source:'https://doi.org/10.1234/EXAMPLE'}).at(0).reason,'Same DOI');
+ assert.equal(findDuplicates([a],{title:'Different',source:'',text:source}).at(0).reason,'Same source text');
+ assert.equal(findDuplicates([a],{title:'  ORIGINAL EXAMPLE ',source:'',text:'Different'}).at(0).reason,'Same title');
  assert.deepEqual(findDuplicates([a],a),[]);
 });
 test('category and status filters compose; queue skips approved and current records',()=>{
@@ -53,7 +53,7 @@ test('shipped standalone HTML boots and renders new controls without external re
    localStorage:{getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)},fetch:()=>{throw new Error('Unexpected network');},TextEncoder,
    AbortSignal,structuredClone,console,setTimeout,clearTimeout,Intl,Date});
  await new Promise(resolve=>setImmediate(resolve));
- assert.match(element('#app').innerHTML,/Rezervne kopije/);assert.match(element('#app').innerHTML,/category-filter/);
+ assert.match(element('#app').innerHTML,/Backups/);assert.match(element('#app').innerHTML,/category-filter/);
  assert.equal(JSON.parse(memory.get('pharma-evidence-v1')).docs.length,5);
 });
 

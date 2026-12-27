@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-27 - publish the English demo interface
+
+User-directed correction: the public demo still displayed Serbian after the translation request. Baseline inspected: main `9cf259172ce24c8642871833083e01c6840065cf`; no open pull requests or queued/in-progress workflows were returned. All 66 pinned text blobs were checked against their Git blob SHAs in an isolated source copy. Earlier checkouts and databases were not edited.
+
+Translated browser navigation, expert review, pilot assessments/adjudication, report/queue/matrix labels, backups, account UI, provenance, accessible labels, dialogs, validation/notifications and CSV labels. Dates and title sorting use en-GB. The standalone root HTML and Pages entry are rebuilt from the same dist sources. The fifth/other English examples retain their source text; the previously Serbian fictional PE-004 is translated together with its exact evidence quotes. All five bundled records retain their IDs and synthetic designation.
+
+Existing browser workspaces, imported sources, notes, assessments and activity details are not rewritten. An older workspace may still contain Serbian record content; use a separate private window/profile to inspect the new bundled English examples without changing saved work. CSV human-readable headers/status and YES/NO labels change language; JSON keys, category codes and persistence key remain unchanged. Consumers relying on Serbian CSV labels must adapt. Backend-produced messages, protocol/research documents and the earlier recorded video are outside this static-demo translation.
+
+Local validation: 57 Node tests pass, including three new checks for English standalone navigation/dialogs/exports and exact preservation of a pre-existing Serbian workspace. The 84 Python backend tests pass. Build synchronization and JavaScript syntax checks pass. Tests retain source-language/Unicode fixtures and behavioral assertions; expected UI/error text is updated to English. Separate-branch Actions must pass before a non-forced main update with the expected SHA, followed by main CI/Pages confirmation. Browser visual observation, if completed, is reported separately rather than inferred from simulated DOM tests.
+
+No model inference, clinical validation, external research claim, faculty contact or real patient material is part of this correction. Next priority remains local account-mode acceptance B01-B14 and the agreed private pilot protocol/corpus; this translation does not establish readiness for clinical use.
+
 ## 2026-12-27 — directly observe repeated-citation navigation in the static demo
 
 Baseline inspected: main `4d90e85fa30dd28be3b4d36bb4ba0c24f5a02238`, successful CI/Pages, no open issues/PRs, queued or in-progress workflows, and no AGENTS.md in the current tree. README, prior results, service/browser worksheet and citation-calibration material were reread. All 66 pinned text blobs were verified into an isolated copy, preserving previous work/data.

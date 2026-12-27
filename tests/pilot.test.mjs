@@ -10,27 +10,27 @@ const decision=(d,overrides={})=>({type:'adjudicate',version:d.version,reviewer:
 test('submitted A and B categories lock and do not approve or reclassify the main record',()=>{
  const original=doc(),a=vote(original,'A','Researcher One','P'),b=vote(a,'B','Researcher Two','N');
  assert.equal(original.pilot,undefined);assert.equal(b.category,'U');assert.equal(b.status,'new');assert.equal(b.version,3);
- assert.throws(()=>vote(b,'A','Another name'),/već predata/);
- assert.throws(()=>vote(a,'B','  RESEARCHER  ONE  '),/različita/);
+ assert.throws(()=>vote(b,'A','Another name'),/already been submitted/);
+ assert.throws(()=>vote(a,'B','  RESEARCHER  ONE  '),/different/);
  const final=applyPilotAction(b,decision(b)).doc;
  assert.equal(final.pilot.adjudication.category,'N');assert.equal(final.category,'U');assert.equal(final.reviewConfirmed,false);
 });
 test('adjudication requires both votes, a distinct third name, justification and a decided category',()=>{
- const a=vote(doc(),'A','One');assert.throws(()=>applyPilotAction(a,decision(a)),/obe procene/);
+ const a=vote(doc(),'A','One');assert.throws(()=>applyPilotAction(a,decision(a)),/Both assessments/);
  const b=vote(a,'B','Two');
- assert.throws(()=>applyPilotAction(b,decision(b,{reviewer:'one'})),/treći/);
- assert.throws(()=>applyPilotAction(b,decision(b,{category:'U'})),/P, S ili N/);
+ assert.throws(()=>applyPilotAction(b,decision(b,{reviewer:'one'})),/third reviewer/);
+ assert.throws(()=>applyPilotAction(b,decision(b,{category:'U'})),/P, S or N/);
  assert.throws(()=>applyPilotAction(b,decision(b,{reason:'short'})),/20-4000/);
- assert.throws(()=>applyPilotAction(b,decision(b,{confirmed:false})),/Potvrdi/);
- const final=applyPilotAction(b,decision(b)).doc;assert.throws(()=>applyPilotAction(final,decision(final)),/već usaglašen/);
+ assert.throws(()=>applyPilotAction(b,decision(b,{confirmed:false})),/Confirm/);
+ const final=applyPilotAction(b,decision(b)).doc;assert.throws(()=>applyPilotAction(final,decision(final)),/already been adjudicated/);
 });
 test('new rounds retain previous assessments and decisions in export',()=>{
  const paired=vote(vote(doc(),'A','One'),'B','Two');const final=applyPilotAction(paired,decision(paired)).doc;
  const next=applyPilotAction(final,{type:'new-round',version:final.version,reviewer:'Coordinator',reason:'Repeat after a protocol clarification.',confirmed:true}).doc;
  assert.equal(next.pilot.round,2);assert.deepEqual(next.pilot.reviews,{});assert.equal(next.pilot.history[0].adjudication.category,'N');
  assert.equal(pilotMetrics([next]).paired,0);
- const rows=pilotExportRows([next]);assert.equal(rows.length,2);assert.equal(rows[1][4],'NE');assert.equal(rows[1][11],'N');
- assert.throws(()=>applyPilotAction(next,{type:'new-round',version:next.version,reviewer:'Coordinator',reason:'Another repeat.',confirmed:true}),/Nema prethodnih/);
+ const rows=pilotExportRows([next]);assert.equal(rows.length,2);assert.equal(rows[1][4],'NO');assert.equal(rows[1][11],'N');
+ assert.throws(()=>applyPilotAction(next,{type:'new-round',version:next.version,reviewer:'Coordinator',reason:'Another repeat.',confirmed:true}),/no previous assessments/);
 });
 test('descriptive agreement excludes incomplete and undecided pairs and has no zero-sample score',()=>{
  const same=vote(vote(doc(),'A','One','N'),'B','Two','N');
@@ -50,13 +50,13 @@ test('UI withholds the other vote until both are submitted and escapes source an
 });
 test('stale writes, unconfirmed reviews and annotation of approved records are rejected',()=>{
  const d=doc(),data={type:'submit',slot:'A',version:d.version,reviewer:'One',category:'N',notes:'A sufficiently long rationale.',confirmed:true};
- assert.throws(()=>applyPilotAction(d,{...data,version:0}),/promenjen/);
- assert.throws(()=>applyPilotAction(d,{...data,confirmed:false}),/Potvrdi/);
- d.status='approved';assert.throws(()=>applyPilotAction(d,data),/ponovo otvori/);
+ assert.throws(()=>applyPilotAction(d,{...data,version:0}),/has changed/);
+ assert.throws(()=>applyPilotAction(d,{...data,confirmed:false}),/Confirm/);
+ d.status='approved';assert.throws(()=>applyPilotAction(d,data),/Reopen/);
 });
 test('pilot CSV retains synthetic labels and neutralizes spreadsheet formulas',()=>{
  const d=doc();d.synthetic=true;d.title='=HYPERLINK("bad")';const a=vote(d,'A','One');
- const rows=pilotExportRows([a]);assert.equal(rows[1][2],'DA');assert.ok(csvEncode(rows).includes("'=HYPERLINK"));
+ const rows=pilotExportRows([a]);assert.equal(rows[1][2],'YES');assert.ok(csvEncode(rows).includes("'=HYPERLINK"));
 });
 test('backup import does not silently activate old pilot assessments',()=>{
  const d=vote(vote(doc(),'A','One'),'B','Two');const final=applyPilotAction(d,decision(d)).doc;

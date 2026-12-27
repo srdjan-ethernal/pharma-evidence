@@ -21,9 +21,9 @@ test('shipped review warns when identical evidence can refer to different fictio
  assert.match(app.item('#app').innerHTML,/id="evidence-context"[^>]*role="status"/);
  const before=runInContext('JSON.stringify(state.docs[0])',app.context);
  app.click('event');
- assert.match(app.item('#evidence-context').textContent,/2 puta/);
- assert.match(app.item('#evidence-context').textContent,/prva pojava/);
- assert.match(app.item('#evidence-context').textContent,/kontekst i osobu/);
+ assert.match(app.item('#evidence-context').textContent,/2 times/);
+ assert.match(app.item('#evidence-context').textContent,/first occurrence/);
+ assert.match(app.item('#evidence-context').textContent,/context and person/);
  assert.equal(app.item('#source-text').innerHTML,'Osoba Alfa: <mark id="active-evidence">događaj X</mark>. Osoba Beta: događaj X.');
  assert.equal(runInContext('JSON.stringify(state.docs[0])',app.context),before);
  assert.equal(runInContext('state.dirty',app.context),false);assert.equal(app.fetches(),0);
@@ -32,11 +32,11 @@ test('shipped review warns when identical evidence can refer to different fictio
 test('citation status updates for unique and missing evidence while source HTML stays escaped',async()=>{
  const quote='<img src=x onerror=alert(1)>';
  const app=await harness(`${quote} ${quote} Jedinstveni tekst.`,{event:quote,drug:'Jedinstveni tekst',patient:'Nepostojeći citat'});
- app.click('event');assert.match(app.item('#evidence-context').textContent,/2 puta/);
+ app.click('event');assert.match(app.item('#evidence-context').textContent,/2 times/);
  assert.ok(app.item('#source-text').innerHTML.includes('&lt;img'));assert.ok(!app.item('#source-text').innerHTML.includes('<img'));
  assert.ok(!app.item('#evidence-context').textContent.includes(quote));
- app.click('drug');assert.match(app.item('#evidence-context').textContent,/jednom/);assert.ok(!app.item('#evidence-context').textContent.includes('2 puta'));
- app.click('patient');assert.match(app.item('#evidence-context').textContent,/nije pronađen/);assert.ok(!app.item('#source-text').innerHTML.includes('<mark'));
+ app.click('drug');assert.match(app.item('#evidence-context').textContent,/once/);assert.ok(!app.item('#evidence-context').textContent.includes('2 times'));
+ app.click('patient');assert.match(app.item('#evidence-context').textContent,/not found/);assert.ok(!app.item('#source-text').innerHTML.includes('<mark'));
 });
 
 test('manual linking reports overlapping matches and rerenders without inventing a location',async()=>{
@@ -44,7 +44,7 @@ test('manual linking reports overlapping matches and rerenders without inventing
  assert.equal(runInContext('evidenceContext(state.docs[0])',app.context),'');
  runInContext("state.quote='aa'",app.context);app.item('#quote-field').value='event';
  await runInContext("action('link-quote')",app.context);
- assert.match(app.item('#app').innerHTML,/3 puta/);
+ assert.match(app.item('#app').innerHTML,/3 times/);
  assert.equal(runInContext('state.docs[0].fields.event.evidence',app.context),'aa');
  assert.deepEqual(JSON.parse(runInContext('JSON.stringify(Object.keys(state.docs[0].fields.event).sort())',app.context)),['evidence','value']);
  runInContext("state.highlight='';render()",app.context);
@@ -59,10 +59,10 @@ test('occurrence controls inspect each fictional subject without changing annota
  runInContext("state.dirty=true;state.quote='Nezavršeni izbor'",app.context);
  assert.equal(app.steps[0].disabled,true);assert.equal(app.steps[1].disabled,false);
  app.step(1);assert.match(app.item('#source-text').innerHTML,/Beta: <mark id="active-evidence">događaj X<\/mark>/);
- assert.match(app.item('#evidence-context').textContent,/pojava 2 od 3/);
+ assert.match(app.item('#evidence-context').textContent,/occurrence 2 of 3/);
  app.step(1);assert.match(app.item('#source-text').innerHTML,/Gama: <mark id="active-evidence">događaj X<\/mark>/);assert.equal(app.steps[1].disabled,true);
- app.step(1);assert.match(app.item('#evidence-context').textContent,/pojava 3 od 3/);
- app.step(-1);assert.match(app.item('#evidence-context').textContent,/pojava 2 od 3/);
+ app.step(1);assert.match(app.item('#evidence-context').textContent,/occurrence 3 of 3/);
+ app.step(-1);assert.match(app.item('#evidence-context').textContent,/occurrence 2 of 3/);
  assert.equal(runInContext('JSON.stringify(state.docs[0])',app.context),original);
  assert.equal(runInContext('state.dirty',app.context),true);assert.equal(runInContext('state.quote',app.context),'Nezavršeni izbor');assert.equal(app.fetches(),0);
  app.click('drug');assert.equal(app.item('#evidence-navigation').hidden,true);

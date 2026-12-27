@@ -12,13 +12,13 @@ const doc=()=>makeDocument({title:'Fictional fixture',text:'A fictional source f
 test('model provenance view keeps the original cleaned prediction distinct from manual edits',()=>{
  const d=doc();d.analysisRun=run();d.fields.drug={value:'MANUAL_CORRECTION',evidence:'fictional source'};d.category='N';
  const html=analysisRunView(d);assert.ok(html.includes('ORIGINAL_MOCK_PREDICTION'));assert.ok(!html.includes('MANUAL_CORRECTION'));
- assert.ok(html.includes('Kategorija: P'));assert.ok(html.includes('temperature=0; max_tokens=2400'));assert.ok(html.includes('Mock returned label'));
- assert.ok(html.includes('nisu potvrda stvarno ucitanih tezina'));assert.equal(d.analysisRun.prediction.category,'P');
+ assert.ok(html.includes('Category: P'));assert.ok(html.includes('temperature=0; max_tokens=2400'));assert.ok(html.includes('Mock returned label'));
+ assert.ok(html.includes('do not confirm which weights were actually loaded'));assert.equal(d.analysisRun.prediction.category,'P');
 });
 test('provenance labels and predictions are escaped and missing or malformed legacy metadata stays explicit',()=>{
- const d=doc();assert.equal(analysisRunView(d),'');d.analysisSource='medgemma';assert.match(analysisRunView(d),/nije zabelezena/);
+ const d=doc();assert.equal(analysisRunView(d),'');d.analysisSource='medgemma';assert.match(analysisRunView(d),/was not recorded/);
  d.analysisRun=run();d.analysisRun.requestedModel='<img src=x onerror=alert(1)>';d.analysisRun.prediction.fields.drug.value='<script>bad()</script>';d.analysisRun.completedAt='invalid date';
- const html=analysisRunView(d);assert.ok(!html.includes('<img'));assert.ok(!html.includes('<script>'));assert.ok(html.includes('&lt;script&gt;'));assert.ok(html.includes('Nije zabelezeno'));
+ const html=analysisRunView(d);assert.ok(!html.includes('<img'));assert.ok(!html.includes('<script>'));assert.ok(html.includes('&lt;script&gt;'));assert.ok(html.includes('Not recorded'));
 });
 test('additive browser import strips supplied model metadata instead of activating a forged prediction',()=>{
  const d=doc();d.analysisRun=run();d.analysisSource='medgemma';
@@ -33,5 +33,5 @@ test('shipped standalone review renders recorded provenance without fetching or 
  runInContext(script,context);await new Promise(resolve=>setImmediate(resolve));
  const d=doc();d.analysisRun=run();d.analysisSource='medgemma';
  runInContext(`state.docs=[${JSON.stringify(d)}];state.selected=state.docs[0].id;state.view='review';render()`,context);
- assert.ok(item('#app').innerHTML.includes('ORIGINAL_MOCK_PREDICTION'));assert.ok(item('#app').innerHTML.includes('Poreklo modelskog izlaza'));assert.equal(fetches,0);
+ assert.ok(item('#app').innerHTML.includes('ORIGINAL_MOCK_PREDICTION'));assert.ok(item('#app').innerHTML.includes('Model output provenance'));assert.equal(fetches,0);
 });

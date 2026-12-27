@@ -82,7 +82,7 @@ test('server startup failure does not open cached browser documents',async()=>{
    localStorage:{getItem(){reads++;return JSON.stringify({docs:[{text:'PRIVATE_CACHED_DOCUMENT'}],audit:[]});},setItem(){throw new Error('Unexpected write');}},
    fetch:async()=>{throw new Error('Server offline');},AbortSignal,TextEncoder,structuredClone,console,Intl,Date,setTimeout:()=>0,clearTimeout(){}});
  runInContext(script,context);await new Promise(resolve=>setImmediate(resolve));
- assert.equal(reads,0);assert.match(item('#app').innerHTML,/Servis nije dostupan/);assert.ok(!item('#app').innerHTML.includes('PRIVATE_CACHED_DOCUMENT'));
+ assert.equal(reads,0);assert.match(item('#app').innerHTML,/The service is unavailable/);assert.ok(!item('#app').innerHTML.includes('PRIVATE_CACHED_DOCUMENT'));
 });
 
 for(const phase of ['response','body','old-401'])test(`late ${phase} cannot refill a cleared workspace or clear a newly logged-in session`,async()=>{
@@ -92,7 +92,7 @@ for(const phase of ['response','body','old-401'])test(`late ${phase} cannot refi
  const response={ok:phase!=='old-401',status:phase==='old-401'?401:200,json:async()=>{bodyStarted();return phase==='body'?delayed:[{id:'STALE_PRIVATE_RECORD'}];}};
  app.context.fetch=async()=>phase==='body'?response:delayed;
  const pending=runInContext('loadServerWorkspace()',app.context);
- const rejected=assert.rejects(pending,/Sesija je promenjena/);
+ const rejected=assert.rejects(pending,/The session has changed/);
  if(phase==='body')await started;
  app.timeout();
  if(phase==='old-401'){
