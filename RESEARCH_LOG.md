@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-27 - reject noninteger version claims before local mutations
+
+Baseline inspected: main `623ed7ad31bab49c13156ea3889f46c713d94c3a`, successful CI/Pages, no open issues/PRs or unfinished workflows returned, and no AGENTS.md in the current tree. README, prior outcomes and relevant server/pilot/version checks were reread. All 67 tracked text blobs matched the fresh remote tree before an isolated source-only copy was created. Earlier work/data and the MP4 blob are preserved; the unavailable desktop and earlier denied browser route were not retried.
+
+Primary technical context checked on 27 December 2026: [Python built-in types](https://docs.python.org/3/library/stdtypes.html#boolean-type-bool) describes Boolean integer subtyping and mixed numeric equality; [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259) distinguishes JSON values. These are established language/data-format rules, not new pharmacovigilance findings. Requiring an integer token for this version field is the project's policy, not an RFC requirement that all JSON numbers be integers.
+
+New reproduced project finding: a synthetic version-1 draft accepted both Python True and 1.0 as matching mutation versions and advanced to version 2. The pilot action function already checked integer type, but several storage checks and the analysis preflight used numeric equality alone. Earlier frozen-manifest scalar checks did not cover these live mutation paths. This is a malformed-precondition/consistency defect, not evidence that stale integer versions or role authorization can be bypassed.
+
+Five existing server comparisons now check exact integer type before equality: save, pilot storage precheck, reopen, analysis commit and the HTTP analysis preflight. Existing conflict messages and HTTP 409 behavior are retained. No automatic retry, version rewriting, identity change, schema migration, model setting or UI/demo modification is introduced. README documents the custom-client compatibility change for decimal/exponent forms.
+
+Five regression tests cover direct storage and real loopback HTTP with fictional inputs, including document/revision/audit preservation and a model-call mock that must remain unused for invalid analysis preconditions. The new tests fail on the baseline before the guards and pass after the change. Existing valid-integer workflow/stale-write tests remain in the full suite. Local checks run the full Python/Node suites and standalone sync; separate-branch Actions must pass before an expected-SHA non-forced main update and Pages confirmation. No real model request, patient material or browser acceptance is involved.
+
+Next priority: actual B01-B14 in an authorized local multi-profile browser environment and M00-M04 on an agreed deployment, alongside private protocol/corpus/reference approval. This bounded version-contract fix does not establish clinical validity, a trusted audit trail or production hosting readiness.
+
 ## 2026-12-27 - align the operator guide with the English demo
 
 Baseline inspected: main `db76b5bff7dd60bb24ea2062995eb89d98c044c8`, successful CI/Pages, no open issues/PRs or unfinished workflows returned. The current README, preceding log entries and relevant pilot/browser instructions were reviewed. All 67 tracked text blobs in the cloud source copy matched the fresh remote tree; no AGENTS.md was found. A separate source-only working directory preserves earlier work and ignored data. The unavailable desktop and previously denied authenticated-browser route were not retried.

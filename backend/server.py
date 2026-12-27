@@ -97,7 +97,7 @@ class Store:
     def pilot_action(self,id,data,user=None):
         with self.lock,self.db:
             old=self.get(id)
-            if data.get('version')!=old['version']:raise ConflictError('Zapis je izmenjen u drugoj sesiji. Osveži pre nastavka.')
+            if type(data.get('version')) is not int or data['version']!=old['version']:raise ConflictError('Zapis je izmenjen u drugoj sesiji. Osveži pre nastavka.')
             if user is not None:data=authorize_pilot(user,data,old)
             try:result=apply_pilot_action(old,data,now())
             except ValueError as ex:raise ValidationError(str(ex)) from ex
@@ -121,7 +121,7 @@ class Store:
     def update(self,id,data):
         with self.lock,self.db:
             old=self.get(id)
-            if data.get('version')!=old['version']:raise ConflictError('Zapis je izmenjen u drugoj sesiji. Osveži stranicu pre nastavka.')
+            if type(data.get('version')) is not int or data['version']!=old['version']:raise ConflictError('Zapis je izmenjen u drugoj sesiji. Osveži stranicu pre nastavka.')
             if old['status']=='approved':raise ValidationError('Odobren zapis prvo moraš ponovo otvoriti.')
             doc=copy.deepcopy(old)
             if data.get('category') not in ('P','S','N','U'):raise ValidationError('Neispravna kategorija.')
@@ -141,7 +141,7 @@ class Store:
     def reopen(self,id,version):
         with self.lock,self.db:
             doc=self.get(id)
-            if version!=doc['version']:raise ConflictError('Zapis je promenjen; osveži stranicu.')
+            if type(version) is not int or version!=doc['version']:raise ConflictError('Zapis je promenjen; osveži stranicu.')
             if doc['status']!='approved':raise ValidationError('Zapis već čeka pregled.')
             doc['status']='review';doc['reviewConfirmed']=False;doc['version']+=1;doc['updatedAt']=now()
             self._write(doc);self.event('document.reopened',doc,'Prethodna verzija ostaje u lokalnoj bazi.')
@@ -149,7 +149,7 @@ class Store:
     def apply_analysis(self,id,version,result,mode):
         with self.lock,self.db:
             doc=self.get(id)
-            if doc['version']!=version:raise ConflictError('Zapis je izmenjen tokom obrade. Rezultat nije upisan.')
+            if type(version) is not int or doc['version']!=version:raise ConflictError('Zapis je izmenjen tokom obrade. Rezultat nije upisan.')
             if doc['status']=='approved':raise ValidationError('Odobren zapis prvo ponovo otvori.')
             doc['fields']=validate_fields(doc['text'],result.get('fields',{}));doc['category']=result.get('category','U')
             doc['analysisSource']=mode;doc['analysisWarnings']=result.get('warnings',[])
@@ -358,7 +358,7 @@ class Handler(BaseHTTPRequestHandler):
                 if method=='POST' and action=='reopen':return self.json_response(200,store.reopen(id,data.get('version')))
                 if method=='POST' and action=='analyze':
                     doc=store.get(id)
-                    if data.get('version')!=doc['version']:raise ConflictError('Zapis je promenjen; osveži stranicu.')
+                    if type(data.get('version')) is not int or data['version']!=doc['version']:raise ConflictError('Zapis je promenjen; osveži stranicu.')
                     if doc['status']=='approved':raise ValidationError('Odobren zapis prvo ponovo otvori.')
                     if doc.get('synthetic') and doc.get('analysisSource')=='backup-import':raise ValidationError('Obnovljeni sinteticki zapis pregledaj rucno; referentne demo anotacije nisu pridruzene kopiji.')
                     if doc.get('synthetic'):

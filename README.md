@@ -115,6 +115,12 @@ python -m unittest discover -s backend -p 'test_*.py' -v
 
 Tests cover source quotes, approval prerequisites, immutable source text, stale writes, reopening and version snapshots, CSV protection, loopback origin restrictions and an adapter contract using a **mock** endpoint. They do not measure actual MedGemma performance.
 
+### Version preconditions for local API mutations
+
+Send the current document `version` as a JSON integer token (for example, `1`). Save, reopen, pilot and analysis requests reject booleans, decimal/exponent forms such as `1.0`/`1e0`, strings, missing/null values and stale versions with HTTP 409. The analysis route checks this before invoking a model; storage checks it again before committing a result. Rejected requests do not change the document, revisions or audit. Read the current authorized record before constructing a new request; do not automatically retry or replace its version on conflict.
+
+This is an application contract, not a JSON-wide integer rule or proof of production concurrency controls. The browser already serializes its integer document versions in the expected form. Custom clients that sent decimal/exponent forms must use integer tokens. No saved records or database schema are migrated.
+
 ## Next development stage
 
 - Confirm the academic protocol, source rights and annotated evaluation corpus.
