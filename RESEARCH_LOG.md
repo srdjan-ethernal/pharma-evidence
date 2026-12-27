@@ -1,5 +1,19 @@
 # Pharma Evidence research and development log
 
+## 2026-12-27 - align the operator guide with the English demo
+
+Baseline inspected: main `db76b5bff7dd60bb24ea2062995eb89d98c044c8`, successful CI/Pages, no open issues/PRs or unfinished workflows returned. The current README, preceding log entries and relevant pilot/browser instructions were reviewed. All 67 tracked text blobs in the cloud source copy matched the fresh remote tree; no AGENTS.md was found. A separate source-only working directory preserves earlier work and ignored data. The unavailable desktop and previously denied authenticated-browser route were not retried.
+
+New candidate primary source screened on 27 December 2026: the [organizer's SMM4H-HeaRD 2025 task page](https://healthlanguageprocessing.org/smm4h-2025/), Task 1, describes binary ADE-mention detection in social posts, not literature categories or six-field extraction. It identifies French test material as translations of German test material. This is a 2025 task description, not a new release or independently reproduced result. No performance figures, dataset access or licence assumptions are adopted.
+
+Project interpretation: do not substitute this task for the agreed literature pilot. Related translated versions would need explicit grouping if such material were ever separately authorized for a study; their presence in the same test partition is not itself evidence of train/test leakage. No benchmark, dataset, model setting or scoring policy is changed. The next scientific priority remains representative authorized literature and independent reference decisions.
+
+Concrete project gap: ten README control references still named Serbian UI controls after the English-interface publication. Replaced those bold control names with the current English labels for first review, citation navigation, queue, backups, pilot/report exports and session extension. Historical log entries and source-language evidence remain unchanged. Only README and this log change; there are no runtime, schema, demo, model/prompt, annotation or CSV changes.
+
+Validation: check the exact two-file diff, match all ten names against current UI source, verify UTF-8/whitespace/local Markdown targets and standalone sync, and run the existing 57 Node tests locally. Full separate-branch Actions must pass before an expected-SHA non-forced main update and Pages confirmation. No new tests are needed for this wording correction. No real-model or browser acceptance result is inferred.
+
+Next priority: use the English operator guide during the authorized B01-B14 multi-profile local browser rehearsal and retain evidence privately. Private corpus/protocol approval and selected-model M00-M04 remain open; no participant or departmental contact is made by this iteration.
+
 ## 2026-12-27 - account for asymmetric PubMed related-citation maintenance
 
 Baseline inspected: main `639eee2c81fa2b9d16101fca5546e65d0a90d327`, with successful main CI/Pages and no open issues/PRs or unfinished workflows returned. Current README, source-check procedure, pilot protocol, browser acceptance worksheet and prior results were reread. All 67 pinned text blobs were verified into an isolated source copy; existing workspaces, databases and the MP4 blob are preserved. No AGENTS.md is present in the remote tree. The desktop environment is unavailable; the cloud execution environment is usable. The earlier blocked authenticated-browser route was not retried.
