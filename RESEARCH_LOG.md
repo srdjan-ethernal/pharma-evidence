@@ -1,5 +1,17 @@
 # Pharma Evidence research and development log
 
+## 2026-12-27 - account for asymmetric PubMed related-citation maintenance
+
+Baseline inspected: main `639eee2c81fa2b9d16101fca5546e65d0a90d327`, with successful main CI/Pages and no open issues/PRs or unfinished workflows returned. Current README, source-check procedure, pilot protocol, browser acceptance worksheet and prior results were reread. All 67 pinned text blobs were verified into an isolated source copy; existing workspaces, databases and the MP4 blob are preserved. No AGENTS.md is present in the remote tree. The desktop environment is unavailable; the cloud execution environment is usable. The earlier blocked authenticated-browser route was not retried.
+
+New primary-source detail checked on 27 December 2026: [NLM citation maintenance](https://www.ncbi.nlm.nih.gov/pubmed/management/help/editing-single/) documents asymmetric removal of reciprocal associations. The [13 June 2024 NLM bulletin](https://www.nlm.nih.gov/pubs/techbull/mj24/mj24_pubmed_related_citations.html) distinguishes search-summary links from the fuller related-citation view. These are established service behaviors newly examined here, not a newly announced policy or an observed error in a real paper.
+
+Concrete improvement: SOURCE_CHECKS draft 0.3 proposes comparing both records and retaining unresolved discrepancies in the existing manual register. README links the updated scope. This extends the earlier Crossref guidance with a different provider-specific failure mode, without changing source eligibility automatically. No PMID lookup, paper-status determination, corpus download, model request, clinical claim or contact with others occurred. English demo assets, runtime, schemas, annotations and CSV structure are unchanged.
+
+Validation: review the exact three-document diff, UTF-8/whitespace and relative targets, and run standalone sync plus the existing Node suite locally. Full separate-branch Actions must pass before the expected-SHA, non-forced main update and Pages confirmation; deployment results are reported separately. No new tests are needed for the manual procedure, and software test success cannot validate bibliographic coverage or the proposed institutional process.
+
+Next priority: the team must approve source services, evidence retention and discrepancy resolution alongside the private pilot protocol. B01-B14 still require an authorized local multi-profile browser setup; M00-M04 await an agreed real deployment. No browser or scientific acceptance case is marked passed by this documentation change.
+
 ## 2026-12-27 - publish the English demo interface
 
 User-directed correction: the public demo still displayed Serbian after the translation request. Baseline inspected: main `9cf259172ce24c8642871833083e01c6840065cf`; no open pull requests or queued/in-progress workflows were returned. All 66 pinned text blobs were checked against their Git blob SHAs in an isolated source copy. Earlier checkouts and databases were not edited.

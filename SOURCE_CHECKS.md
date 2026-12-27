@@ -1,6 +1,6 @@
 # Evidencija provere bibliografskog izvora
 
-Predlog ručnog postupka, verzija 0.2, 26.12.2026. Nije odobren institucionalni postupak. Dopunjuje [PILOT_PROTOCOL.md](PILOT_PROTOCOL.md); ne uvodi automatsko proveravanje radova u aplikaciji.
+Predlog ručnog postupka, verzija 0.3, 27.12.2026. Nije odobren institucionalni postupak. Dopunjuje [PILOT_PROTOCOL.md](PILOT_PROTOCOL.md); ne uvodi automatsko proveravanje radova u aplikaciji.
 
 ## Novi nalazi iz primarnih izvora
 
@@ -57,6 +57,16 @@ Detalji provereni 26.12.2026: [Crossref obaveštenje od 29.05.2026.](https://com
 **Predlog postupka:** u postojećem `provider`/`reason` zabeležiti interfejs/endpoint, smer veze, izvor tvrdnje i granice pokrivenosti; `checked_at_utc` ostaje vreme stvarnog pokušaja. Datum obaveštenja nije vreme naše provere. Zastareo kanal označiti `inconclusive` uz razlog i ponoviti proveru odobrenim putem; ne prepisivati stari red. Odsustvo ispravke ili izraza zabrinutosti ne pretvarati u potvrdu pouzdanosti. Obaveštenje pročitati pre procene uticaja na citirani deo.
 
 Ovo je dopuna ručnog nacrta, bez novih CSV kolona, mrežnih poziva ili migracije podataka. Nije izvršen DOI upit, preuzet skup metapodataka niti utvrđen status stvarnog rada. Tim tek treba da odobri servise i pravila provere.
+
+### PubMed: inspect both records when related links disagree
+
+Newly examined on 27 December 2026: [NLM's citation-editing documentation](https://www.ncbi.nlm.nih.gov/pubmed/management/help/editing-single/) says that adding a related-citation association creates its reciprocal link, but removing it does not automatically remove the reciprocal association. This describes provider maintenance, not evidence that a particular publication's link is wrong or that a notice has been rescinded.
+
+The [NLM bulletin dated 13 June 2024](https://www.nlm.nih.gov/pubs/techbull/mj24/mj24_pubmed_related_citations.html) describes four link types in search summaries and directs readers to the abstract page for all available related citations. A search-result summary alone is therefore insufficient for this proposed check.
+
+Project proposal: open the original record and the linked notice record; retain each identifier, relation label/direction, check time and permitted private evidence in the existing `reason`/`evidence_ref` fields. Read the notice itself. If the records disagree, a target is unavailable or an earlier link disappears, record `inconclusive` with the precise observation and keep the decision `pending`/`hold` until expert review. Do not infer reinstatement, fabricate a missing link or silently replace the earlier register row. A bibliographic identity can remain `matched` while status is unresolved. Concordant links do not establish complete coverage or reliable content.
+
+This adds no CSV fields or automated calls. No actual PMID, notice status or provider discrepancy was investigated; the pilot team must approve the procedure before use.
 
 ### Obaveštenje tipa ispravke može zahvatiti povučeni deo
 
