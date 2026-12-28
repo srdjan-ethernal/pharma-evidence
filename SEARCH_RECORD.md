@@ -1,6 +1,6 @@
 # Predlog evidencije pretrage i izbora korpusa
 
-Status: **NACRT, NIJE ODOBREN NI POPUNJEN**. Verzija 0.3, 26.12.2026. Kopirati u odobreno privatno skladište; jedan zapis po izvršenoj pretrazi i zaseban zapis za svako ponavljanje. Ovaj javni obrazac ne dokazuje da je pretraga sprovedena. Dopunjuje [protokol pilota](PILOT_PROTOCOL.md) i [proveru pojedinačnih izvora](SOURCE_CHECKS.md).
+Status: **NACRT, NIJE ODOBREN NI POPUNJEN**. Verzija 0.4, 28.12.2026. Kopirati u odobreno privatno skladište; jedan zapis po izvršenoj pretrazi i zaseban zapis za svako ponavljanje. Ovaj javni obrazac ne dokazuje da je pretraga sprovedena. Dopunjuje [protokol pilota](PILOT_PROTOCOL.md) i [proveru pojedinačnih izvora](SOURCE_CHECKS.md).
 
 ## Provereni nalazi i ograničenja
 
@@ -19,6 +19,7 @@ Prazno znači nepopunjeno, nikada nula. Planirane vrednosti jasno razlikovati od
 | Obuhvat: lekovi, period, jezici i tipovi publikacija; razlog ograničenja | |
 | Tačno unet upit i kompletan izvršeni prevod/Search Details | |
 | Filteri, izabrano polje datuma i granice intervala; sortiranje | |
+| Verzija MeSH korišćena pri pripremi upita, datum provere i dokaz; nepoznato navesti izričito | |
 | Upozorenja platforme, neuspeh ili nedostupan prevod; privatni dokaz | |
 | Ukupan prijavljeni broj pogodaka | |
 | Izvezeni broj redova i jedinstvenih identifikatora; format i obuhvat izvoza | |
@@ -70,6 +71,12 @@ Ovo su hipotetički datumi i ishodi, bez stvarnih PMID oznaka, rezultata ili izv
 | Poznati zapis se naknadno izmeni i ponovo zadovolji upit | Ne nazvati ga novim radom/pacijentom samo zato što je u novom izvozu. Sačuvati razliku, verziju dokaza i odluku; proveriti uticaj na korpus/anotacije. |
 
 Ovaj obrazac ne izvršava upite, ne bira tag automatski, ne zakazuje praćenje i ne potvrđuje osetljivost ili regulatornu usklađenost. Pre stvarne upotrebe stručni tim treba da proveri strategiju na dozvoljenim poznatim primerima i odobri pravila pokrića i izmena.
+
+## PubMed: godišnja promena MeSH
+
+Provereno 28.12.2026: [NLM obaveštenje, ažurirano 21.12.2026](https://www.nlm.nih.gov/pubs/techbull/nd26/nd26_mesh_amp.html) najavljuje prelazak MEDLINE zapisa na MeSH 2027 za sedmicu od 08.02.2027. To je plan, ne potvrda izvršenja; verzija MeSH Browser-a i indeksiranja zapisa mogu se razlikovati.
+
+**Predlog:** uz izvršeni prevod sačuvati poznatu verziju rečnika i dokaz. Pre ponavljanja proveriti aktuelno NLM obaveštenje; promene termina, filtera i rezultata evidentirati novim pokušajem, bez prepisivanja ranijeg izvoza. Ne menjati obuhvat automatski niti odsustvo MeSH oznaka tumačiti kao negativan bezbednosni nalaz. Postupak nije izvršen ili validiran na pilot-korpusu.
 
 ## Kontrola pre predaje anotatorima
 

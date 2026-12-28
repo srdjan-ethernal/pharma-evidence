@@ -1,5 +1,16 @@
 # Pharma Evidence research and development log
 
+## 2026-12-28 - retain vocabulary-version evidence for repeated searches
+
+Baseline: main `45fd42c4b04e2862c8c5ec51e10f071f2d9c29e3`; current README, previous outcomes and pending acceptance cases reviewed. All 69 text blobs matched the fresh remote tree; no project instructions, open issues/PRs or unfinished recent workflows returned. Existing work and ignored data remain untouched.
+
+New primary detail examined: [NLM Annual MeSH Processing for 2027](https://www.nlm.nih.gov/pubs/techbull/nd26/nd26_mesh_amp.html), updated 21 December 2026, schedules citation transition for the week of 8 February 2027. Vocabulary-browser and citation-indexing editions must not be assumed identical; the date is a plan to recheck, not completion evidence.
+
+SEARCH_RECORD draft 0.4 adds a private vocabulary-version/evidence row and a proposed transition check. Existing query/date/export records remain separate. README points to the revised scope. This is documentation only: no new importer, scheduled search, dataset, annotation, model, threshold or runtime change. No corpus query, inference or browser acceptance occurred. New sources were read; their benchmark or regulatory implications are not inferred.
+
+Validation: review the three-document diff, UTF-8, whitespace, relative Markdown targets and standalone sync locally; require separate-branch Actions before an expected-SHA non-forced main update and Pages confirmation. No new tests are needed for a blank worksheet row. Next priority remains private protocol/corpus/reference agreement and actual B01-B14/M00-M04 evidence. Retain original searches when investigating retrieval changes; do not silently rewrite the pilot scope.
+
+
 ## 2026-12-27 - reject ambiguous local API request JSON before dispatch
 
 Baseline inspected: main `680c8a57c9acc3a6983c0279f5edbfab8a365417`, successful CI/Pages, no open issues/PRs or unfinished workflows returned, and no AGENTS.md in the current tree. Current README, previous outcomes and relevant request/model decoding and version checks were reread. All 68 pinned text blobs matched the fresh remote tree; an isolated source-only copy preserves prior work/data and the MP4 blob. The unavailable desktop and previously denied authenticated-browser route were not retried.
